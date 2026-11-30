@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prepay_app/data/repositories/point_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
+import 'package:prepay_app/domain/models/point.dart';
 import 'package:prepay_app/domain/models/point_history.dart';
 import 'package:prepay_app/routing/routes.dart';
 import 'package:prepay_app/ui/core/format.dart';
@@ -15,6 +17,7 @@ import 'package:prepay_app/ui/core/theme.dart';
 import 'package:prepay_app/ui/core/widgets/load_error.dart';
 import 'package:prepay_app/ui/core/widgets/view_model_scope.dart';
 import 'package:prepay_app/ui/point_history/view_models/point_history_view_model.dart';
+import 'package:prepay_app/ui/point_history/widgets/history_balance_card.dart';
 import 'package:prepay_app/ui/point_history/widgets/history_tabs.dart';
 import 'package:prepay_app/ui/point_history/widgets/point_history_screen.dart';
 import 'package:prepay_app/ui/point_history/widgets/record_badge.dart';
@@ -522,6 +525,46 @@ void main() {
     await tester.tap(find.text('서비스포인트'));
     await tester.pumpAndSettle();
     expect(requests.last.url.path, '/api/history/service');
+  });
+
+  testWidgets('글자를 3.1배로 키워도 잔액 카드와 위쪽 탭은 넘치거나 잘리지 않는다', (tester) async {
+    tester.view.physicalSize = Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // 테스트 글꼴은 앱 글꼴보다 넓어서 거르기 줄까지 넘친다. 두 위젯만 띄운다
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+          body: Column(
+            children: [
+              HistoryTabs(PointType.charge, onSelect: (_) {}),
+              HistoryBalanceCard(
+                PointType.charge,
+                HistoryTab.charges,
+                280000,
+                onSelect: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // 잔액이 카드 폭을 넘으면 RenderFlex overflow가 난다
+    expect(tester.takeException(), isNull);
+    for (final text in ['충전포인트', '결제 내역', '가게 이용 내역']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+      expect(
+        paragraph.size.height,
+        greaterThanOrEqualTo(
+          paragraph.getMinIntrinsicHeight(paragraph.size.width),
+        ),
+        reason: '$text의 아래가 잘렸다',
+      );
+    }
   });
 
   // 거르기 줄의 기간 버튼을 눌러 기간 시트를 연다

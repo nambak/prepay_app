@@ -78,28 +78,32 @@ class StoreCard extends StatelessWidget {
               ),
             ],
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          // 글자를 키워 한 줄에 들어가지 않으면 포인트가 다음 줄로 내려가고
+          // 그래도 카드 폭을 넘으면 줄여서 한 줄에 넣는다
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
             children: [
-              Expanded(
-                child: Text(
-                  '쓸 수 있는 포인트',
-                  style: AppText.label.copyWith(color: AppColors.textSecondary),
-                ),
+              Text(
+                '쓸 수 있는 포인트',
+                style: AppText.label.copyWith(color: AppColors.textSecondary),
               ),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: formatNumber(store.total)),
-                    TextSpan(text: 'P', style: TextStyle(fontSize: 15)),
-                  ],
-                ),
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
-                  fontFeatures: tabularFigures,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: formatNumber(store.total)),
+                      TextSpan(text: 'P', style: TextStyle(fontSize: 15)),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
+                    fontFeatures: tabularFigures,
+                  ),
                 ),
               ),
             ],
@@ -150,9 +154,13 @@ class _CardButton extends StatelessWidget {
         ),
       ),
       // 글자 스타일은 textStyle 대신 Text 에 줘요. (textStyle 은 Pretendard 지정을 덮어써요)
-      child: Text(
-        label,
-        style: primary ? AppText.inputBold : AppText.bodyMedium,
+      // 글자를 키워 버튼 폭을 넘으면 '충/전'처럼 끊기지 않게 줄여서 한 줄에 넣는다
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: primary ? AppText.inputBold : AppText.bodyMedium,
+        ),
       ),
     );
   }

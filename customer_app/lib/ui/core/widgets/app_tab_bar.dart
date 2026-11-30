@@ -68,11 +68,16 @@ class _TabItem extends StatelessWidget {
           spacing: 3,
           children: [
             SvgIcon(tab.icon, color: color, strokeWidth: selected ? 2.2 : 1.7),
-            Text(
-              tab.label,
-              style: AppText.badge.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+            // Material NavigationBar처럼 글자를 1.3배까지만 키운다
+            // 탭 5개가 한 줄에 있어서 더 키우면 넘치거나 잘린다
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Text(
+                tab.label,
+                style: AppText.badge.copyWith(
+                  color: color,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                ),
               ),
             ),
           ],

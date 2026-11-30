@@ -33,8 +33,9 @@ class PointDetail extends StatelessWidget {
             expanded: expanded,
             child: InkWell(
               onTap: onToggle,
-              child: SizedBox(
-                height: 48,
+              // 높이는 최솟값이라 큰 글자에서 늘어난다
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 48),
                 child: Row(
                   children: [
                     Expanded(
@@ -63,24 +64,39 @@ class PointDetail extends StatelessWidget {
                     spacing: 8,
                     children: [
                       PointDot(item.type),
+                      // 글자를 키워 한 줄에 들어가지 않으면 기한과 포인트가 다음 줄로 내려간다
                       Expanded(
-                        child: Text(
-                          item.type.label,
-                          style: AppText.label.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      if (item.daysLeft case final daysLeft?)
-                        _Badge('D-$daysLeft'),
-                      SizedBox(
-                        width: 96,
-                        child: Text(
-                          formatNumber(item.amount),
-                          textAlign: TextAlign.right,
-                          style: AppText.labelMedium.copyWith(
-                            fontFeatures: tabularFigures,
-                          ),
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          children: [
+                            Text(
+                              item.type.label,
+                              style: AppText.label.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              children: [
+                                if (item.daysLeft case final daysLeft?)
+                                  _Badge('D-$daysLeft'),
+                                // 포인트 칸 폭을 맞춰서 기한 배지가 세로로 줄을 맞춘다
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(minWidth: 96),
+                                  child: Text(
+                                    formatNumber(item.amount),
+                                    textAlign: TextAlign.right,
+                                    style: AppText.labelMedium.copyWith(
+                                      fontFeatures: tabularFigures,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],

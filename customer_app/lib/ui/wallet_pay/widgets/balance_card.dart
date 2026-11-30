@@ -31,9 +31,11 @@ class BalanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                '쓸 수 있는 포인트',
-                style: AppText.label.copyWith(color: AppColors.textSecondary),
+              Flexible(
+                child: Text(
+                  '쓸 수 있는 포인트',
+                  style: AppText.label.copyWith(color: AppColors.textSecondary),
+                ),
               ),
               IconButton(
                 onPressed: () {}, // TODO: 포인트 종류 설명 시트
@@ -46,17 +48,21 @@ class BalanceCard extends StatelessWidget {
               ),
             ],
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            spacing: 6,
-            children: [
-              Text(
-                formatNumber(wallet.total),
-                style: AppText.balance.copyWith(fontFeatures: tabularFigures),
-              ),
-              Text('P', style: AppText.section),
-            ],
+          // 글자를 키워 카드 폭을 넘으면 잔액을 줄여서 한 줄에 넣는다
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: 6,
+              children: [
+                Text(
+                  formatNumber(wallet.total),
+                  style: AppText.balance.copyWith(fontFeatures: tabularFigures),
+                ),
+                Text('P', style: AppText.section),
+              ],
+            ),
           ),
           SizedBox(height: 6),
           Text.rich(
@@ -103,7 +109,7 @@ class BalanceCard extends StatelessWidget {
               child: InkWell(
                 onTap: () => context.push(Routes.history(HistoryTab.of(type))),
                 child: Container(
-                  height: 48,
+                  constraints: BoxConstraints(minHeight: 48),
                   decoration: i == 0
                       ? null
                       : BoxDecoration(
@@ -115,12 +121,22 @@ class BalanceCard extends StatelessWidget {
                     spacing: 10,
                     children: [
                       PointDot(type),
-                      Expanded(child: Text(type.label)),
-                      Text(
-                        formatNumber(amount),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: tabularFigures,
+                      // 글자를 키워 한 줄에 들어가지 않으면 금액이 다음 줄로 내려간다
+                      Expanded(
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Text(type.label),
+                            Text(
+                              formatNumber(amount),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: tabularFigures,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       SvgIcon(

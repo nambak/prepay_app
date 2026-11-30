@@ -22,6 +22,7 @@ class HistoryTabs extends StatelessWidget {
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       // 글자를 키우면 한 줄에 다 들어가지 않아서 밀어 본다
+      // 높이는 최솟값이라 큰 글자에서 늘어난다
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -33,7 +34,7 @@ class HistoryTabs extends StatelessWidget {
                   container: true,
                   selected: true,
                   child: Container(
-                    height: AppSize.touchTarget,
+                    constraints: BoxConstraints(minHeight: AppSize.touchTarget),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
@@ -51,8 +52,10 @@ class HistoryTabs extends StatelessWidget {
                   button: true,
                   child: InkWell(
                     onTap: () => onSelect(HistoryTab.of(type)),
-                    child: SizedBox(
-                      height: AppSize.touchTarget,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: AppSize.touchTarget,
+                      ),
                       child: _TabLabel(
                         type,
                         style: AppText.inputMedium.copyWith(
