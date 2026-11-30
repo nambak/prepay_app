@@ -14,8 +14,9 @@ prepay-app 고객 앱 화면을 고치거나 새로 만들 때 따르는 기준�
 | 공유포인트 | 다른 회원이나 그룹에게서 받은 포인트 | 보라 점 |
 | 서비스포인트 | 가게가 감사의 뜻으로 준 포인트, 기한 있음 | 주황 점 |
 | 그룹 / 그룹장 / 그룹원 | 포인트를 함께 쓰는 사람들의 모임 | 그룹 화면 전체 |
-| 찜한 가게 | 관심만 표시한 가게 (포인트와 무관) | 하단 탭 **좋아요** |
+| 저장한 가게 | 나중에 보려고 리스트에 담아 둔 가게 (포인트와 무관) | 하단 탭 **저장** |
 
+- 이 기능에는 '즐겨찾기'·'찜'을 쓰지 않아요. '즐겨찾는 가게'(포인트가 있는 가게)와 헷갈려요.
 - 잔액은 **포인트(P)**, 실제로 결제하는 돈은 **원**이에요. 두 단위를 섞지 않아요. (예: `150,000P`를 `127,500원`에 충전)
 - 상표 문제로 원본의 '단골', '머니', '모임'은 쓰지 않아요. 새 문구에도 다시 넣지 않아요.
 
@@ -33,7 +34,7 @@ prepay-app 고객 앱 화면을 고치거나 새로 만들 때 따르는 기준�
 - 카드: 흰색, 모서리 24px(큰 카드) / 20px / 16px(작은 카드). 그림자와 테두리는 쓰지 않아요.
 - 좌우 여백: 화면 20px, 카드 16px. 간격은 8 / 12 / 16 / 20 / 24px.
 - 누를 수 있는 곳은 최소 44×44px.
-- 하단 탭바(`<app-tab-bar>`)는 최상위 화면 5곳(홈, 가게찾기, 내 가게, 좋아요, 내 정보)에만 붙여요.
+- 하단 탭바(`<app-tab-bar>`)는 최상위 화면 5곳(홈, 가게찾기, 내 가게, 저장, 내 정보)에만 붙여요.
 
 ## 4. 글자
 
@@ -139,8 +140,8 @@ prepay-app 고객 앱 화면을 고치거나 새로 만들 때 따르는 기준�
 `components/components.js`에 정의돼 있고, 화면 맨 아래에서 스크립트를 불러와 태그로 써요. 사용법은 `components/preview.html`에 있어요.
 ```html
 <app-tab-bar tab="home"></app-tab-bar>
-<store-row store="하루카페 강남점" cat="카페" area="서울시 행복구" rate="30%" dist="88m" likes="999" liked="n" value="y" tone="a" kind="cafe" href="../04-store-charge/04-01-store.html"></store-row>
-<store-tile store="하루카페 강남점" cat="카페" dist="88m" rate="30%" tone="a" kind="cafe" liked="n" href="../04-store-charge/04-01-store.html"></store-tile>
+<store-row store="하루카페 강남점" cat="카페" area="서울시 행복구" rate="30%" dist="88m" saves="999" saved="n" value="y" tone="a" kind="cafe" href="../04-store-charge/04-01-store.html"></store-row>
+<store-tile store="하루카페 강남점" cat="카페" dist="88m" rate="30%" tone="a" kind="cafe" saved="n" href="../04-store-charge/04-01-store.html"></store-tile>
 <script src="../../components/components.js"></script>
 ```
 
@@ -170,6 +171,7 @@ prepay-app 고객 앱 화면을 고치거나 새로 만들 때 따르는 기준�
 | 지도 | `<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>` |
 | 내 위치 | `<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>` |
 | 하트 | `<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>` |
+| 북마크(저장) | `<path d="M6 4h12v16l-6-4-6 4z"/>` |
 | 공유 | `<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>` |
 | 전화 | `<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>` |
 | 복사 | `<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2h3"/>` |

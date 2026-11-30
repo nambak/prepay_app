@@ -2,15 +2,15 @@
  * prepay-app 공통 컴포넌트
  *
  * 화면 파일에서 아래 태그로 씁니다. (스크립트는 각 화면 맨 아래에서 불러와요)
- *   <app-tab-bar tab="home"></app-tab-bar>              tab = home | shop | wallet | like | my
+ *   <app-tab-bar tab="home"></app-tab-bar>              tab = home | shop | wallet | saved | my
  *   <store-row store="하루카페 강남점" cat="카페" area="서울시 행복구"
- *              rate="30%" dist="88m" likes="999" liked="n" value="y"
+ *              rate="30%" dist="88m" saves="999" saved="n" value="y"
  *              tone="a" kind="cafe" href="../04-store-charge/04-01-store.html"></store-row>
  *   <store-tile store="하루카페 강남점" cat="카페" dist="88m" rate="30%"
- *               tone="a" kind="cafe" liked="n" href="..."></store-tile>
+ *               tone="a" kind="cafe" saved="n" href="..."></store-tile>
  *
  *   tone = a | b | c | d (업종 썸네일 색)   kind = cafe | food | bakery | beauty | shop
- *   liked, value = y | n
+ *   saved, value = y | n
  *
  * 색·크기는 tokens/tokens.css 와 같은 값을 씁니다. 바꿀 때는 두 곳을 함께 고쳐 주세요.
  */
@@ -25,9 +25,9 @@
 
   var SCREENS = {
     home: screen('02-home/02-01-home.html'),
-    shop: screen('03-shop-likes/03-01-shop.html'),
+    shop: screen('03-shop-saved/03-01-shop.html'),
     wallet: screen('05-wallet-pay/05-01-wallet.html'),
-    like: screen('03-shop-likes/03-04-likes.html'),
+    saved: screen('03-shop-saved/03-04-saved.html'),
     my: screen('09-my/09-01-my.html'),
     store: screen('04-store-charge/04-01-store.html')
   };
@@ -47,7 +47,7 @@
     shop: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 016 0V8"/>'
   };
 
-  var HEART = '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>';
+  var BOOKMARK = '<path d="M6 4h12v16l-6-4-6 4z"/>';
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -67,21 +67,21 @@
 
   function attrs(el) {
     var tone = TONES[el.getAttribute('tone')] || TONES.a;
-    var liked = yes(el.getAttribute('liked'), false);
+    var saved = yes(el.getAttribute('saved'), false);
     return {
       store: el.getAttribute('store') || '하루카페 강남점',
       cat: el.getAttribute('cat') || '카페',
       area: el.getAttribute('area') || '서울시 행복구',
       rate: el.getAttribute('rate') || '30%',
       dist: el.getAttribute('dist') || '88m',
-      likes: el.getAttribute('likes') || '999',
+      saves: el.getAttribute('saves') || '999',
       href: el.getAttribute('href') || SCREENS.store,
       kind: el.getAttribute('kind') || 'cafe',
       value: yes(el.getAttribute('value'), true),
       tone: tone,
-      liked: liked,
-      heartFill: liked ? '#191F28' : 'none',
-      heartColor: liked ? '#191F28' : '#6B7684'
+      saved: saved,
+      markFill: saved ? '#191F28' : 'none',
+      markColor: saved ? '#191F28' : '#6B7684'
     };
   }
 
@@ -90,7 +90,7 @@
     { key: 'home', label: '홈', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>' },
     { key: 'shop', label: '가게찾기', icon: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
     { key: 'wallet', label: '내 가게', icon: '<path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><path d="M4 8l11-3.5V8"/><path d="M15.5 14h1.5"/>' },
-    { key: 'like', label: '좋아요', icon: HEART },
+    { key: 'saved', label: '저장', icon: BOOKMARK },
     { key: 'my', label: '내 정보', icon: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/>' }
   ];
 
@@ -126,12 +126,12 @@
               '<span style="font-size:13px;color:#636D7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.cat) + ' · ' + esc(a.area) + '</span>' +
               '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">' +
                 '<span style="font-size:12px;font-weight:500;color:#C42726;background:#FFF0F0;border-radius:6px;padding:2px 7px">최대 ' + esc(a.rate) + '</span>' +
-                '<span style="font-size:13px;color:#636D7A">' + esc(a.dist) + ' · 찜 ' + esc(a.likes) + '</span>' +
+                '<span style="font-size:13px;color:#636D7A">' + esc(a.dist) + ' · 저장 ' + esc(a.saves) + '</span>' +
               '</div>' +
             '</div>' +
           '</a>' +
-          '<button type="button" aria-label="' + esc(a.store) + ' 찜하기" aria-pressed="' + a.liked + '" style="flex:none;width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:' + a.heartColor + ';cursor:pointer">' +
-            '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + a.heartFill + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HEART + '</svg>' +
+          '<button type="button" aria-label="' + esc(a.store) + ' 저장" aria-pressed="' + a.saved + '" style="flex:none;width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:' + a.markColor + ';cursor:pointer">' +
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + a.markFill + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BOOKMARK + '</svg>' +
           '</button>' +
         '</div>';
     }
@@ -152,8 +152,8 @@
               '<span style="align-self:flex-start;margin-top:5px;font-size:12px;font-weight:500;color:#C42726;background:#FFF0F0;border-radius:6px;padding:2px 7px">최대 ' + esc(a.rate) + '</span>' +
             '</div>' +
           '</a>' +
-          '<button type="button" aria-label="' + esc(a.store) + ' 찜하기" aria-pressed="' + a.liked + '" style="position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:18px;border:0;background:#FFFFFF;padding:0;display:flex;align-items:center;justify-content:center;color:' + a.heartColor + ';cursor:pointer">' +
-            '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + a.heartFill + '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HEART + '</svg>' +
+          '<button type="button" aria-label="' + esc(a.store) + ' 저장" aria-pressed="' + a.saved + '" style="position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:18px;border:0;background:#FFFFFF;padding:0;display:flex;align-items:center;justify-content:center;color:' + a.markColor + ';cursor:pointer">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + a.markFill + '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BOOKMARK + '</svg>' +
           '</button>' +
         '</div>';
     }

@@ -33,15 +33,15 @@
 | 02-07 | 검색 | `screens/02-home/02-07-search.html` | 6-1~6-4 찾기(최근·추천·인기 검색어) |
 | 02-08 | 검색 결과 | `screens/02-home/02-08-search-result.html` | 6-5~6-6 검색 결과 있음·없음 |
 
-## 03 가게찾기·찜
+## 03 가게찾기·저장
 
 | 번호 | 화면 | 파일 | 원본 프레임 |
 |---|---|---|---|
-| 03-01 | 가게찾기 | `screens/03-shop-likes/03-01-shop.html` | 7-1~7-6 SHOP 가게검색 |
-| 03-02 | 지도로 찾기 | `screens/03-shop-likes/03-02-map.html` | 7-7~7-9 지도검색 |
-| 03-03 | 업종 필터 | `screens/03-shop-likes/03-03-filter.html` | 7-10~7-12 검색필터 FOOD·LIFE, 필터 적용 |
-| 03-04 | 찜한 가게 | `screens/03-shop-likes/03-04-likes.html` | 26-1~26-3 LIKE 찜한 가게, 리스트 설정 |
-| 03-05 | 찜 리스트 관리 | `screens/03-shop-likes/03-05-like-lists.html` | 26-4~26-8 관심가게 리스트 관리·추가·수정·삭제 |
+| 03-01 | 가게찾기 | `screens/03-shop-saved/03-01-shop.html` | 7-1~7-6 SHOP 가게검색 |
+| 03-02 | 지도로 찾기 | `screens/03-shop-saved/03-02-map.html` | 7-7~7-9 지도검색 |
+| 03-03 | 업종 필터 | `screens/03-shop-saved/03-03-filter.html` | 7-10~7-12 검색필터 FOOD·LIFE, 필터 적용 |
+| 03-04 | 저장한 가게 | `screens/03-shop-saved/03-04-saved.html` | 26-1~26-3 LIKE 찜한 가게, 리스트 설정 |
+| 03-05 | 저장 리스트 관리 | `screens/03-shop-saved/03-05-saved-lists.html` | 26-4~26-8 관심가게 리스트 관리·추가·수정·삭제 |
 
 ## 04 가게상세·충전
 
