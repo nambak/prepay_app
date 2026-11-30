@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03-08 리스트 지우기 확인 · prepay-app</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+<link rel="stylesheet" href="../../assets/preview.css">
+</head>
+<body>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F4F6;font-family:'Noto Sans KR',sans-serif;color:#191F28;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+<!-- 뒤 화면: 저장 리스트 관리(03-05)에서 휴지통을 눌렀을 때 -->
+<div aria-hidden="true" style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px">
+<div style="flex:none;height:56px;display:flex;align-items:center;justify-content:center">
+<span style="font-size:17px;font-weight:700">저장 리스트 관리</span>
+</div>
+<div style="margin:0 16px;height:340px;background:#FFFFFF;border-radius:24px"></div>
+<div style="margin:0 16px;height:52px;background:#FFFFFF;border-radius:16px"></div>
+</div>
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(25,31,40,0.5)"></div>
+
+<section role="dialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d" style="position:absolute;left:40px;right:40px;top:50%;transform:translateY(-50%);background:#FFFFFF;border-radius:24px;padding:28px 20px 20px;display:flex;flex-direction:column;gap:8px">
+<h2 id="dlg-t" style="margin:0;font-size:19px;line-height:1.45;font-weight:700">'강남 맛집' 리스트를<br>지울까요?</h2>
+<p id="dlg-d" style="margin:0;font-size:14px;line-height:1.55;color:#4E5968;word-break:keep-all">이 리스트에만 담긴 가게는 기본 리스트에 남아요.</p>
+<div style="display:flex;gap:8px;margin-top:16px">
+<a href="03-05-saved-lists.html" style="flex:1;height:52px;border-radius:14px;background:#F2F4F6;color:#191F28;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center">취소</a>
+<a href="03-05-saved-lists.html" style="flex:1;height:52px;border-radius:14px;background:#DA2F2E;color:#FFFFFF;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">지우기</a>
+</div>
+</section>
+</div>
+</body>
+</html>
