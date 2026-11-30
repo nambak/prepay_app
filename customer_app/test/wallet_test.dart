@@ -1,13 +1,21 @@
 import 'dart:convert';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:prepay_app/data/repositories/point_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
 import 'package:prepay_app/domain/models/store.dart';
 import 'package:prepay_app/ui/core/format.dart';
+import 'package:prepay_app/ui/core/theme.dart';
+import 'package:prepay_app/ui/core/widgets/app_tab_bar.dart';
 import 'package:prepay_app/ui/wallet_pay/view_models/wallet_view_model.dart';
+import 'package:prepay_app/ui/wallet_pay/widgets/balance_card.dart';
+import 'package:prepay_app/ui/wallet_pay/widgets/store_card.dart';
+import 'package:prepay_app/ui/wallet_pay/widgets/store_tabs.dart';
+import 'package:prepay_app/ui/wallet_pay/widgets/wallet_header.dart';
 
 // 서버 WalletController 와 같은 모양의 응답
 const _walletJson = {
@@ -94,5 +102,58 @@ void main() {
     expect(viewModel.failed, isTrue);
     expect(viewModel.loading, isFalse);
     expect(viewModel.wallet, isNull);
+  });
+
+  testWidgets('글자를 3.1배로 키워도 내 가게 화면은 넘치거나 잘리지 않는다', (tester) async {
+    tester.view.physicalSize = Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final viewModel = _viewModelReturning(
+      http.Response.bytes(utf8.encode(jsonEncode(_walletJson)), 200),
+    );
+    await viewModel.load();
+    final wallet = viewModel.wallet!;
+
+    // 화면의 ListView는 보이는 줄만 그려서 부품을 Column에 모두 놓는다
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+          bottomNavigationBar: AppTabBar(current: AppTab.wallet),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                WalletHeader(),
+                BalanceCard(wallet),
+                StoreTabs(count: wallet.stores.length),
+                StoreCard(
+                  wallet.stores.first,
+                  expanded: true,
+                  onToggleDetail: () {},
+                  onUse: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // 글자가 폭을 넘으면 RenderFlex overflow가 난다
+    expect(tester.takeException(), isNull);
+    // 높이를 고정한 칸에서는 글자 아래가 잘린다
+    for (final paragraph in tester.renderObjectList<RenderParagraph>(
+      find.byType(RichText),
+    )) {
+      expect(
+        paragraph.size.height,
+        greaterThanOrEqualTo(
+          paragraph.getMinIntrinsicHeight(paragraph.size.width),
+        ),
+        reason: '${paragraph.text.toPlainText()}의 아래가 잘렸다',
+      );
+    }
   });
 }
