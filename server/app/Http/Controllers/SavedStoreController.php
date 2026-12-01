@@ -7,6 +7,7 @@ use App\Http\Resources\SavedStoreResource;
 use App\Models\SavedList;
 use App\Models\Store;
 use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,10 @@ class SavedStoreController extends Controller
     /**
      * 저장한 가게: 내 리스트(기본 리스트 먼저), 담은 가게(처음 담은 시각이 늦은 순), 리스트 상한
      *
-     * @return array <string, mixed>
+     * @return array<string, mixed>
      */
-    public function index(Request $request): array
+    public function index(#[CurrentUser] User $user): array
     {
-        /** @var User $user */
-        $user = $request->user();
         $user->defaultSavedList();
 
         $lists = $user->savedLists()
@@ -45,11 +44,8 @@ class SavedStoreController extends Controller
      *
      * @return array{list_ids: list<int>, saved_at: string|null}
      */
-    public function update(Request $request, Store $store): array
+    public function update(Request $request, Store $store, #[CurrentUser] User $user): array
     {
-        /** @var User $user */
-        $user = $request->user();
-
         $validated = $request->validate([
             'list_ids' => ['present', 'array'],
             'list_ids.*' => ['integer', 'distinct', Rule::exists('saved_lists', 'id')->where('user_id', $user->id)],

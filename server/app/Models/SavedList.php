@@ -26,6 +26,9 @@ class SavedList extends Model
     /** 회원마다 리스트 개수 상한(기본 리스트 포함) */
     public const LIST_COUNT = 20;
 
+    /** 새로 만든 리스트라도 DB 기본값과 같은 값을 갖게 한다(만든 직후 응답에 null이 나가지 않게) */
+    protected $attributes = ['is_default' => false];
+
     protected function casts(): array
     {
         return ['is_default' => 'boolean'];
@@ -44,6 +47,6 @@ class SavedList extends Model
      */
     public function stores(): BelongsToMany
     {
-        return $this->belongsToMany(Store::class, 'saved_list_store')->withPivot('created_at');
+        return $this->belongsToMany(Store::class, 'saved_list_store');
     }
 }

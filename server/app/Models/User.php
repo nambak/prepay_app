@@ -156,13 +156,35 @@ class User extends Authenticatable
     }
 
     /**
-     * 탈퇴: 회원 행은 남기고 개인정보만 비운다. 포인트 묶음(결제 기록)은 그대로 둔다.
+     * 리스트 지우기. 이 리스트에만 있던 가게는 기본 리스트로 옮겨서 저장이 풀리지 않게 한다
+     */
+    public function deleteSavedList(SavedList $list): void
+    {
+        DB::transaction(function () use ($list) {
+            // 내 다른 리스트에도 담긴 가게. 다른 회원이 담은 내역은 보지 않는다
+            $inOtherLists = Store::whereHas('savedLists', fn ($lists) => $lists
+                ->where('saved_lists.user_id', $this->id)
+                ->whereKeyNot($list->id)
+            )->select('id');
+
+            // 나머지 내역은 기본 리스트로 바꾼다. 같은 내역이라 담은 시각은 그대로 남는다
+            $list->stores()->newPivotQuery()
+                ->whereNotIn('store_id', $inOtherLists)
+                ->update(['saved_list_id' => $this->defaultSavedList()->id]);
+
+            $list->delete();
+        });
+    }
+
+    /**
+     * 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다.
      * 앱의 탈퇴(DELETE /api/user)와 관리자 웹의 '탈퇴 처리'가 함께 쓴다.
      */
     public function withdraw(): void
     {
         DB::transaction(function () {
             $this->tokens()->delete();
+            $this->savedLists()->delete();
             $this->forceFill([
                 'name' => null,
                 'email' => null,

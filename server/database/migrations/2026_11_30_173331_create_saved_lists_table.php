@@ -22,7 +22,11 @@ return new class extends Migration
         });
 
         // 기본 리스트는 회원마다 하나. 요청이 겹쳐도 기본 리스트가 두 개 생기지 않게 DB가 막는다
-        DB::statement('create unique index saved_lists_user_default_unique on saved_lists (user_id) where is_default');
+        DB::statement(
+            'CREATE UNIQUE INDEX saved_lists_user_default_unique 
+                    ON saved_lists (user_id) 
+                    WHERE is_default'
+        );
 
         // 리스트에 담은 가게. created_at은 담은 시각이고, 내 리스트들에서 가장 이른 시각이 그 가게를 저장한 시각이다
         Schema::create('saved_list_store', function (Blueprint $table) {
