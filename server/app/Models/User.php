@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\PointType;
 use App\Enums\PointUseMethod;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -64,6 +65,46 @@ class User extends Authenticatable
     public function pointUses(): HasMany
     {
         return $this->hasMany(PointUse::class);
+    }
+
+    /**
+     * @return HasMany<SavedList, $this>
+     */
+    public function savedLists(): HasMany
+    {
+        return $this->hasMany(SavedList::class);
+    }
+
+    /**
+     * 기본 리스트. 없으면 만든다
+     */
+    public function defaultSavedList(): SavedList
+    {
+        return $this->savedLists()->firstOrCreate(
+            ['is_default' => true], ['name' => SavedList::DEFAULT_NAME]
+        );
+    }
+
+    /**
+     * 가게를 담을 내 리스트를 통째로 정한다. 빈 배열이면 저장을 취소한다
+     * 이미 저장한 가게를 새 리스트에 담으면 처음 담은 시각을 이어받아서, 리스트를 옮겨도 저장 시각이 바뀌지 않는다
+     *
+     * @param  list<int>  $listIds  이 회원의 리스트 id
+     * @return CarbonImmutable|null 저장 시각. 저장을 취소하면 null
+     */
+    public function saveStore(Store $store, array $listIds): ?CarbonImmutable
+    {
+        return DB::transaction(function () use ($store, $listIds) {
+            // 이 회원의 리스트에 담긴 내역만. 다른 회원이 이 가게를 담은 내역은 건드리지 않는다
+            $mine = $store->savedLists()->wherePivotIn('saved_list_id', $this->savedLists()->pluck('id'));
+
+            $first = $mine->min('saved_list_store.created_at');
+            $savedAt = $first === null ? now() : CarbonImmutable::parse($first);
+
+            $mine->syncWithPivotValues($listIds, ['created_at' => $savedAt]);
+
+            return $listIds === [] ? null : $savedAt;
+        });
     }
 
     public function usePoints(Store $store, int $amount, PointUseMethod $method = PointUseMethod::Customer): PointUse

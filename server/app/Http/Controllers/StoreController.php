@@ -19,7 +19,7 @@ class StoreController extends Controller
                 'id' => $store->id,
                 'name' => $store->name,
                 'kind' => $store->kind,
-                'max_discount_rate' => $store->chargeProducts->max(fn (ChargeProduct $product) => $product->discountRate()),
+                'max_discount_rate' => $store->maxDiscountRate(),
             ])
             ->all();
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\PointHistoryController;
 use App\Http\Controllers\PointUseController;
+use App\Http\Controllers\SavedStoreController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Http\Request;
@@ -33,4 +34,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/history/charges', [PointHistoryController::class, 'charges']);
     Route::get('/history/uses', [PointHistoryController::class, 'uses']);
     Route::get('/history/service', [PointHistoryController::class, 'service']);
+
+    // 저장한 가게: 내 리스트와 담은 가게, 가게를 담을 리스트 정하기
+    Route::get('/saved', [SavedStoreController::class, 'index']);
+    Route::put('/stores/{store}/saved', [SavedStoreController::class, 'update']);
 });
