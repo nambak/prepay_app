@@ -50,7 +50,7 @@ class Store extends Model
      */
     public function savedLists(): BelongsToMany
     {
-        return $this->belongsToMany(SavedList::class, 'saved_list_store')->withPivot('created_at');
+        return $this->belongsToMany(SavedList::class, 'saved_list_store');
     }
 
     /**

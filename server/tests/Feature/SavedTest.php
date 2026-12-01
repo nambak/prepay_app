@@ -119,6 +119,18 @@ it('남의 리스트와 가게는 보이지 않는다', function () {
         ->assertJsonPath('stores', []);
 });
 
+it('기본 리스트는 요청이 겹쳐도 회원마다 하나만 생긴다', function () {
+    $default = $this->user->defaultSavedList();
+
+    // 다른 요청이 먼저 만들어서 firstOrCreate의 조회를 놓친 경우: 새로 만들려다 막히고
+    // 이미 있는 리스트를 돌려준다
+    $again = $this->user->savedLists()
+        ->createOrFirst(['is_default' => true], ['name' => SavedList::DEFAULT_NAME]);
+
+    expect($again->id)->toBe($default->id)
+        ->and($this->user->savedLists()->count())->toBe(1);
+});
+
 it('가게가 지워지면 담은 줄도 지워진다', function () {
     $default = $this->user->defaultSavedList();
     putSaved($this->cafe, [$default->id])->assertOk();

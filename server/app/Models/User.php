@@ -96,7 +96,7 @@ class User extends Authenticatable
     {
         return DB::transaction(function () use ($store, $listIds) {
             // 이 회원의 리스트에 담긴 내역만. 다른 회원이 이 가게를 담은 내역은 건드리지 않는다
-            $mine = $store->savedLists()->wherePivotIn('saved_list_id', $this->savedLists()->pluck('id'));
+            $mine = $store->savedLists()->wherePivotIn('saved_list_id', $this->savedLists()->select('id'));
 
             $first = $mine->min('saved_list_store.created_at');
             $savedAt = $first === null ? now() : CarbonImmutable::parse($first);
