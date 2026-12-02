@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\PointType;
 use App\Enums\PointUseMethod;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -66,6 +67,46 @@ class User extends Authenticatable
         return $this->hasMany(PointUse::class);
     }
 
+    /**
+     * @return HasMany<SavedList, $this>
+     */
+    public function savedLists(): HasMany
+    {
+        return $this->hasMany(SavedList::class);
+    }
+
+    /**
+     * 기본 리스트. 없으면 만든다
+     */
+    public function defaultSavedList(): SavedList
+    {
+        return $this->savedLists()->firstOrCreate(
+            ['is_default' => true], ['name' => SavedList::DEFAULT_NAME]
+        );
+    }
+
+    /**
+     * 가게를 담을 내 리스트를 통째로 정한다. 빈 배열이면 저장을 취소한다
+     * 이미 저장한 가게를 새 리스트에 담으면 처음 담은 시각을 이어받아서, 리스트를 옮겨도 저장 시각이 바뀌지 않는다
+     *
+     * @param  list<int>  $listIds  이 회원의 리스트 id
+     * @return CarbonImmutable|null 저장 시각. 저장을 취소하면 null
+     */
+    public function saveStore(Store $store, array $listIds): ?CarbonImmutable
+    {
+        return DB::transaction(function () use ($store, $listIds) {
+            // 이 회원의 리스트에 담긴 내역만. 다른 회원이 이 가게를 담은 내역은 건드리지 않는다
+            $mine = $store->savedLists()->wherePivotIn('saved_list_id', $this->savedLists()->select('id'));
+
+            $first = $mine->min('saved_list_store.created_at');
+            $savedAt = $first === null ? now() : CarbonImmutable::parse($first);
+
+            $mine->syncWithPivotValues($listIds, ['created_at' => $savedAt]);
+
+            return $listIds === [] ? null : $savedAt;
+        });
+    }
+
     public function usePoints(Store $store, int $amount, PointUseMethod $method = PointUseMethod::Customer): PointUse
     {
         return DB::transaction(function () use ($store, $amount, $method) {
@@ -115,13 +156,57 @@ class User extends Authenticatable
     }
 
     /**
-     * 탈퇴: 회원 행은 남기고 개인정보만 비운다. 포인트 묶음(결제 기록)은 그대로 둔다.
+     * 리스트 만들기. 기본 리스트를 먼저 만들어 두고 개수를 센다(기본 리스트도 개수에 포함)
+     */
+    public function createSavedList(string $name): SavedList
+    {
+        // 기본 리스트를 여기서 처음 만들었으면 이름 검증 때는 없던 리스트라서, 같은 이름을 한 번 더 확인한다
+        if ($this->defaultSavedList()->name === $name) {
+            throw ValidationException::withMessages(['name' => '같은 이름의 리스트가 있어요.']);
+        }
+        if ($this->savedLists()->count() >= SavedList::LIST_COUNT) {
+            throw ValidationException::withMessages([
+                'name' => '리스트는 '.SavedList::LIST_COUNT.'개까지 만들 수 있어요.',
+            ]);
+        }
+
+        return $this->savedLists()->create(['name' => $name]);
+    }
+
+    /**
+     * 리스트 지우기. 이 리스트에만 있던 가게는 기본 리스트로 옮겨서 저장이 풀리지 않게 한다
+     */
+    public function deleteSavedList(SavedList $list): void
+    {
+        if ($list->is_default) {
+            throw ValidationException::withMessages(['list' => '기본 리스트는 지울 수 없어요.']);
+        }
+
+        DB::transaction(function () use ($list) {
+            // 내 다른 리스트에도 담긴 가게. 다른 회원이 담은 내역은 보지 않는다
+            $inOtherLists = Store::whereHas('savedLists', fn ($lists) => $lists
+                ->whereBelongsTo($this)
+                ->whereKeyNot($list->id)
+            )->select('id');
+
+            // 나머지 내역은 기본 리스트로 바꾼다. 같은 내역이라 담은 시각은 그대로 남는다
+            $list->stores()->newPivotQuery()
+                ->whereNotIn('store_id', $inOtherLists)
+                ->update(['saved_list_id' => $this->defaultSavedList()->id]);
+
+            $list->delete();
+        });
+    }
+
+    /**
+     * 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다.
      * 앱의 탈퇴(DELETE /api/user)와 관리자 웹의 '탈퇴 처리'가 함께 쓴다.
      */
     public function withdraw(): void
     {
         DB::transaction(function () {
             $this->tokens()->delete();
+            $this->savedLists()->delete();
             $this->forceFill([
                 'name' => null,
                 'email' => null,

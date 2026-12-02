@@ -39,7 +39,7 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
-    // 탈퇴: 회원 행은 남기고 개인정보만 바꾼다. 포인트 묶음(결제 기록)은 그대로 둔다.
+    // 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다.
     public function withdraw(Request $request): Response
     {
         $request->user()->withdraw();

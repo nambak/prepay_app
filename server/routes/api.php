@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\PointHistoryController;
 use App\Http\Controllers\PointUseController;
+use App\Http\Controllers\SavedListController;
+use App\Http\Controllers\SavedStoreController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Http\Request;
@@ -20,7 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stores', [StoreController::class, 'index']);
     Route::get('/stores/{store}', [StoreController::class, 'show']);
 
-    // 탈퇴: 개인정보를 비우고 모든 기기의 토큰을 지움.
+    // 탈퇴: 개인정보를 비우고 모든 기기의 토큰과 저장 리스트를 지움.
     Route::delete('/user', [AuthController::class, 'withdraw']);
 
     // 가짜 결제로 충전한다. PG사를 붙이는 일은 TODO.
@@ -33,4 +35,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/history/charges', [PointHistoryController::class, 'charges']);
     Route::get('/history/uses', [PointHistoryController::class, 'uses']);
     Route::get('/history/service', [PointHistoryController::class, 'service']);
+
+    // 저장한 가게: 내 리스트와 담은 가게, 가게를 담을 리스트 정하기
+    Route::get('/saved', [SavedStoreController::class, 'index']);
+    Route::put('/stores/{store}/saved', [SavedStoreController::class, 'update']);
+
+    // 저장 리스트 만들기·이름 바꾸기·지우기
+    Route::apiResource('saved-lists', SavedListController::class)->only(['store', 'update', 'destroy']);
 });

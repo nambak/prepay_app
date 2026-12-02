@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // API Resource를 data로 감싸지 않는다. 다른 API처럼 응답 맨 위에 바로 값이 온다.
+        JsonResource::withoutWrapping();
 
         // DB에는 UTC로 저장하고, 관리자 웹에서는 한국 시간으로 보여준다.
         FilamentTimezone::set('Asia/Seoul');
