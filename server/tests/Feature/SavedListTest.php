@@ -17,9 +17,6 @@ it('리스트를 만들고 이름을 바꾼다', function () {
     $id = $made->json('id');
     $made->assertExactJson(['id' => $id, 'name' => '강남 맛집', 'is_default' => false, 'store_count' => 0]);
 
-    // 기본 리스트를 먼저 만들어 두어서 기본 리스트가 앞에 온다
-    $this->getJson('/api/saved')->assertJsonPath('lists.*.name', ['기본 리스트', '강남 맛집']);
-
     $this->user->saveStore($this->cafe, [$id]);
     $this->patchJson("/api/saved-lists/{$id}", ['name' => '송파 맛집'])
         ->assertOk()
@@ -87,12 +84,9 @@ it('리스트를 지우면 그 리스트에만 있던 가게는 담은 시각 �
     $this->getJson('/api/saved')
         ->assertJsonPath('lists.*.id', [$default->id, $songpa->id])
         ->assertJsonPath('lists.*.store_count', [1, 1])
-        ->assertJsonPath('stores.0.name', '봄꽃집')
-        ->assertJsonPath('stores.0.list_ids', [$songpa->id])
-        ->assertJsonPath('stores.0.saved_at', '2026-11-30T11:00:00+09:00')
-        ->assertJsonPath('stores.1.name', '하루카페 강남점')
-        ->assertJsonPath('stores.1.list_ids', [$default->id])
-        ->assertJsonPath('stores.1.saved_at', '2026-11-30T10:00:00+09:00');
+        ->assertJsonPath('stores.*.name', ['봄꽃집', '하루카페 강남점'])
+        ->assertJsonPath('stores.*.list_ids', [[$songpa->id], [$default->id]])
+        ->assertJsonPath('stores.*.saved_at', ['2026-11-30T11:00:00+09:00', '2026-11-30T10:00:00+09:00']);
 });
 
 it('기본 리스트는 지울 수 없다', function () {

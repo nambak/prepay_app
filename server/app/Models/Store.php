@@ -50,7 +50,7 @@ class Store extends Model
      */
     public function savedLists(): BelongsToMany
     {
-        return $this->belongsToMany(SavedList::class, 'saved_list_store');
+        return $this->belongsToMany(SavedList::class);
     }
 
     /**
@@ -63,11 +63,12 @@ class Store extends Model
     protected function savedBy(Builder $query, User $user): void
     {
         // 이 회원의 리스트만. 다른 회원이 같은 가게를 담은 줄은 보지 않는다
-        $mine = fn ($lists) => $lists->where('saved_lists.user_id', $user->id);
+        $mine = fn ($lists) => $lists->whereBelongsTo($user);
 
         $query->whereHas('savedLists', $mine)
             ->with(['savedLists' => fn ($lists) => $mine($lists)->orderBy('saved_lists.id')])
             ->withMin(['savedLists as saved_at' => $mine], 'saved_list_store.created_at')
+            ->withCasts(['saved_at' => 'datetime'])
             ->orderByDesc('saved_at')
             ->orderByDesc('id');
     }

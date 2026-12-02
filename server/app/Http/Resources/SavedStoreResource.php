@@ -3,7 +3,6 @@
 namespace App\Http\Resources;
 
 use App\Models\Store;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 /**
@@ -23,7 +22,7 @@ class SavedStoreResource extends StoreSummaryResource
         return [
             ...parent::toArray($request),
             'list_ids' => $this->savedLists->modelKeys(),
-            'saved_at' => CarbonImmutable::parse($this->getAttribute('saved_at'))->toIso8601String(),
+            'saved_at' => $this->getAttribute('saved_at')->toIso8601String(),
         ];
     }
 }

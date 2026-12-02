@@ -13,18 +13,6 @@ use Illuminate\Validation\Rule;
 class SavedListRequest extends FormRequest
 {
     /**
-     * 이름 바꾸기는 내 리스트만. 남의 리스트면 검증보다 먼저 404를 돌려줘서
-     * 그 리스트가 있는지 드러내지 않는다
-     */
-    public function authorize(): bool
-    {
-        $list = $this->route('saved_list');
-        abort_if($list instanceof SavedList && ! $list->user()->is($this->user()), 404);
-
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>

@@ -146,10 +146,10 @@ it('가게가 지워지면 담은 줄도 지워진다', function () {
 it('로그인하지 않으면 401을 돌려준다', function (string $method, string $uri) {
     $this->app['auth']->forgetGuards();
 
-    $this->json($method, str_replace('{store}', (string) $this->cafe->id, $uri))->assertUnauthorized();
+    $this->json($method, $uri)->assertUnauthorized();
 })->with([
     '저장한 가게 보기' => ['GET', '/api/saved'],
-    '가게 담기' => ['PUT', '/api/stores/{store}/saved'],
+    '가게 담기' => ['PUT', '/api/stores/1/saved'],
 ]);
 
 it('내가 담기를 바꿔도 같은 가게를 담은 다른 회원의 줄은 그대로다', function () {

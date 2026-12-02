@@ -156,14 +156,33 @@ class User extends Authenticatable
     }
 
     /**
+     * 리스트 만들기. 기본 리스트를 먼저 만들어 두고 개수를 센다(기본 리스트도 개수에 포함)
+     */
+    public function createSavedList(string $name): SavedList
+    {
+        $this->defaultSavedList();
+        if ($this->savedLists()->count() >= SavedList::LIST_COUNT) {
+            throw ValidationException::withMessages([
+                'name' => '리스트는 '.SavedList::LIST_COUNT.'개까지 만들 수 있어요.',
+            ]);
+        }
+
+        return $this->savedLists()->create(['name' => $name]);
+    }
+
+    /**
      * 리스트 지우기. 이 리스트에만 있던 가게는 기본 리스트로 옮겨서 저장이 풀리지 않게 한다
      */
     public function deleteSavedList(SavedList $list): void
     {
+        if ($list->is_default) {
+            throw ValidationException::withMessages(['list' => '기본 리스트는 지울 수 없어요.']);
+        }
+
         DB::transaction(function () use ($list) {
             // 내 다른 리스트에도 담긴 가게. 다른 회원이 담은 내역은 보지 않는다
             $inOtherLists = Store::whereHas('savedLists', fn ($lists) => $lists
-                ->where('saved_lists.user_id', $this->id)
+                ->whereBelongsTo($this)
                 ->whereKeyNot($list->id)
             )->select('id');
 

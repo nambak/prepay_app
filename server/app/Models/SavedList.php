@@ -47,6 +47,6 @@ class SavedList extends Model
      */
     public function stores(): BelongsToMany
     {
-        return $this->belongsToMany(Store::class, 'saved_list_store');
+        return $this->belongsToMany(Store::class);
     }
 }
