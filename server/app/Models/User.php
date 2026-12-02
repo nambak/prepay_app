@@ -160,7 +160,10 @@ class User extends Authenticatable
      */
     public function createSavedList(string $name): SavedList
     {
-        $this->defaultSavedList();
+        // 기본 리스트를 여기서 처음 만들었으면 이름 검증 때는 없던 리스트라서, 같은 이름을 한 번 더 확인한다
+        if ($this->defaultSavedList()->name === $name) {
+            throw ValidationException::withMessages(['name' => '같은 이름의 리스트가 있어요.']);
+        }
         if ($this->savedLists()->count() >= SavedList::LIST_COUNT) {
             throw ValidationException::withMessages([
                 'name' => '리스트는 '.SavedList::LIST_COUNT.'개까지 만들 수 있어요.',

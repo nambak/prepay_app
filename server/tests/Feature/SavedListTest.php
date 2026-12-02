@@ -108,13 +108,29 @@ it('남의 리스트는 바꾸거나 지울 수 없다', function () {
     expect($others->fresh()->name)->toBe('강남 맛집');
 });
 
-it('탈퇴하면 리스트와 담은 가게를 지운다', function () {
+it('처음 만드는 리스트도 기본 리스트와 같은 이름은 막는다', function () {
+    // 기본 리스트가 아직 없어도, 만들기 전에 먼저 생기는 기본 리스트와 겹치면 안 된다
+    $this->postJson('/api/saved-lists', ['name' => '기본 리스트'])
+        ->assertJsonValidationErrors(['name' => '같은 이름의 리스트가 있어요.']);
+    expect($this->user->savedLists()->pluck('name')->all())->toBe(['기본 리스트']);
+
+    // 기본 리스트 이름을 바꿨으면 그 이름은 다시 쓸 수 있다
+    $this->user->defaultSavedList()->update(['name' => '자주 가는 곳']);
+    $this->postJson('/api/saved-lists', ['name' => '기본 리스트'])->assertCreated();
+});
+
+it('탈퇴하면 그 회원의 리스트와 담은 가게만 지운다', function () {
     $this->user->saveStore($this->cafe, [$this->user->defaultSavedList()->id]);
+    $other = User::factory()->create();
+    $otherList = $other->defaultSavedList();
+    $other->saveStore($this->cafe, [$otherList->id]);
 
     $this->deleteJson('/api/user')->assertNoContent();
 
-    $this->assertDatabaseCount('saved_lists', 0);
-    $this->assertDatabaseCount('saved_list_store', 0);
+    $this->assertDatabaseMissing('saved_lists', ['user_id' => $this->user->id]);
+    $this->assertDatabaseCount('saved_lists', 1);
+    $this->assertDatabaseHas('saved_list_store', ['saved_list_id' => $otherList->id, 'store_id' => $this->cafe->id]);
+    $this->assertDatabaseCount('saved_list_store', 1);
 });
 
 it('로그인하지 않으면 401을 돌려준다', function (string $method, string $uri) {
