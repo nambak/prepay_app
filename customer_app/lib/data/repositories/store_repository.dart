@@ -10,7 +10,7 @@ class StoreRepository {
     final json = await _apiClient.getStores();
     return [
       for (final store in json['stores'] as List)
-        _summaryFromJson(store as JsonMap),
+        storeSummaryFromJson(store as JsonMap),
     ];
   }
 
@@ -18,8 +18,8 @@ class StoreRepository {
       _detailFromJson(await _apiClient.getStore(id));
 }
 
-// 서버 JSON(snake_case)를 앱 모델로 바꾼다. id는 서버는 숫자, 앱은 문자열.
-StoreSummary _summaryFromJson(JsonMap json) => StoreSummary(
+// 서버 JSON(snake_case)을 앱 모델로 바꾼다. 저장한 가게 응답에도 쓴다
+StoreSummary storeSummaryFromJson(JsonMap json) => StoreSummary(
   id: json['id'] as int,
   name: json['name'] as String,
   kind: StoreKind.fromName(json['kind']),

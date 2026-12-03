@@ -45,6 +45,12 @@ class ApiClient {
             .timeout(_timeout),
       );
 
+  Future<JsonMap> _put(String path, Map<String, Object?> body) async => _decode(
+    await _client
+        .put(_uri(path), headers: _headers(), body: jsonEncode(body))
+        .timeout(_timeout),
+  );
+
   Future<JsonMap> _delete(String path) async => _decode(
     await _client.delete(_uri(path), headers: _headers()).timeout(_timeout),
   );
@@ -119,4 +125,20 @@ class ApiClient {
 
   Future<JsonMap> usePoints(int storeId, int amount) =>
       _post('/api/stores/$storeId/uses', {'amount': amount});
+
+  // ── 저장한 가게 ──
+
+  Future<JsonMap> getSaved() => _get('/api/saved');
+
+  // 가게를 담을 리스트를 통째로 정한다. 빈 목록이면 저장 취소
+  Future<JsonMap> putSaved(int storeId, List<int> listIds) =>
+      _put('/api/stores/$storeId/saved', {'list_ids': listIds});
+
+  Future<JsonMap> createSavedList(String name) =>
+      _post('/api/saved-lists', {'name': name});
+
+  Future<JsonMap> renameSavedList(int id, String name) =>
+      _put('/api/saved-lists/$id', {'name': name});
+
+  Future<void> deleteSavedList(int id) => _delete('/api/saved-lists/$id');
 }
