@@ -59,23 +59,30 @@ JsonMap _saved(List<JsonMap> lists, [List<JsonMap> stores = const []]) => {
 http.Response _json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 
+ApiClient _apiClient(
+  Future<http.Response> Function(http.Request request) respond,
+) => ApiClient(baseUrl: 'http://test', client: MockClient(respond));
+
 // 받은 요청은 sent에 쌓고, 응답은 respond가 정한다
 SavedRepository _repository(
   List<http.Request> sent,
   Future<http.Response> Function(http.Request request) respond,
 ) {
-  final apiClient = ApiClient(
-    baseUrl: 'http://test',
-    client: MockClient((request) {
-      sent.add(request);
-      return respond(request);
-    }),
-  );
+  final apiClient = _apiClient((request) {
+    sent.add(request);
+    return respond(request);
+  });
+
   return SavedRepository(
     apiClient: apiClient,
     authRepository: AuthRepository(apiClient: apiClient),
   );
 }
+
+Future<void> _login(
+  AuthRepository authRepository, [
+  String email = 'a@email.com',
+]) => authRepository.login(email: email, password: 'password1234');
 
 void main() {
   // 로그인 토큰을 키체인 대신 메모리에 둔다
@@ -186,6 +193,31 @@ void main() {
       expect(repository.lists.first.storeCount, 1);
     });
 
+    test('앞 요청이 실패해도 뒤에 누른 요청이 성공하면 조용히 그 상태로 남는다', () async {
+      var puts = 0;
+      final repository = _repository([], (request) async {
+        if (request.method == 'GET') {
+          return _json(_saved([_defaultList, _gangnamList]));
+        }
+        // 첫 담기 요청만 실패한다
+        if (++puts == 1) return _json({}, 500);
+        return _json({
+          'list_ids': [7],
+          'saved_at': '2026-12-01T09:00:00+09:00',
+        });
+      });
+      await repository.load();
+
+      final first = repository.setLists(_cafe, {1});
+      final second = repository.setLists(_cafe, {7});
+
+      // 밀린 요청은 실패해도 예외를 던지지 않는다
+      await first;
+      await second;
+      expect(repository.listIdsOf(3), {7});
+      expect(repository.lists.map((list) => list.storeCount), [0, 1]);
+    });
+
     test('새로 담은 가게는 서버가 준 시각으로 맨 앞에 온다', () async {
       final repository = _repository(
         [],
@@ -217,28 +249,25 @@ void main() {
     });
 
     test('로그아웃하면 비우고, 다른 회원으로 로그인하면 그 회원 것만 받는다', () async {
-      final apiClient = ApiClient(
-        baseUrl: 'http://test',
-        client: MockClient(
-          (request) async => switch (request.url.path) {
-            '/api/login' => _json({
-              'token': jsonDecode(request.body)['email'] == 'a@email.com'
-                  ? '1|a'
-                  : '2|b',
-            }),
-            '/api/logout' => http.Response('', 204),
-            _ => _json(
-              _saved(
-                [_defaultList],
-                [
-                  request.headers['Authorization'] == 'Bearer 1|a'
-                      ? _cafeJson
-                      : _flowerJson,
-                ],
-              ),
+      final apiClient = _apiClient(
+        (request) async => switch (request.url.path) {
+          '/api/login' => _json({
+            'token': jsonDecode(request.body)['email'] == 'a@email.com'
+                ? '1|a'
+                : '2|b',
+          }),
+          '/api/logout' => http.Response('', 204),
+          _ => _json(
+            _saved(
+              [_defaultList],
+              [
+                request.headers['Authorization'] == 'Bearer 1|a'
+                    ? _cafeJson
+                    : _flowerJson,
+              ],
             ),
-          },
-        ),
+          ),
+        },
       );
       final authRepository = AuthRepository(apiClient: apiClient);
       final repository = SavedRepository(
@@ -246,10 +275,7 @@ void main() {
         authRepository: authRepository,
       );
 
-      await authRepository.login(
-        email: 'a@email.com',
-        password: 'password1234',
-      );
+      await _login(authRepository);
       await repository.load();
       expect(repository.isSaved(3), isTrue);
 
@@ -258,35 +284,26 @@ void main() {
       expect(repository.lists, isEmpty);
       expect(repository.stores, isEmpty);
 
-      await authRepository.login(
-        email: 'b@email.com',
-        password: 'password1234',
-      );
+      await _login(authRepository, 'b@email.com');
       expect(await repository.ensureLoaded(), isTrue);
       expect(repository.stores.map((saved) => saved.store.id), [5]);
     });
 
     test('로그아웃 전에 보낸 요청의 응답은 버린다', () async {
       final response = Completer<http.Response>();
-      final apiClient = ApiClient(
-        baseUrl: 'http://test',
-        client: MockClient(
-          (request) => switch (request.url.path) {
-            '/api/login' => Future.value(_json({'token': '1|a'})),
-            '/api/logout' => Future.value(http.Response('', 204)),
-            _ => response.future,
-          },
-        ),
+      final apiClient = _apiClient(
+        (request) => switch (request.url.path) {
+          '/api/login' => Future.value(_json({'token': '1|a'})),
+          '/api/logout' => Future.value(http.Response('', 204)),
+          _ => response.future,
+        },
       );
       final authRepository = AuthRepository(apiClient: apiClient);
       final repository = SavedRepository(
         apiClient: apiClient,
         authRepository: authRepository,
       );
-      await authRepository.login(
-        email: 'a@email.com',
-        password: 'password1234',
-      );
+      await _login(authRepository);
 
       final loading = repository.load();
       await authRepository.logout();
@@ -297,10 +314,7 @@ void main() {
       expect(repository.stores, isEmpty);
 
       // 다시 로그인하면 버린 요청을 기다리지 않고 새로 받는다
-      await authRepository.login(
-        email: 'a@email.com',
-        password: 'password1234',
-      );
+      await _login(authRepository);
       expect(await repository.load(), isTrue);
     });
 
@@ -353,7 +367,7 @@ void main() {
           // 지운 뒤에 받으면 지운 리스트가 없다
           _ => _json(
             _saved(
-              sent.any((sent) => sent.method == 'DELETE')
+              sent.any((request) => request.method == 'DELETE')
                   ? [_defaultList]
                   : [_defaultList, _gangnamList],
             ),

@@ -112,13 +112,11 @@ class SavedRepository extends ChangeNotifier {
     sending.last = request;
 
     // 뒤에 누른 요청이 있거나 그사이 로그아웃했으면, 화면은 그대로 두고 결과도 알리지 않는다
-    bool isLast() => sending.last == request && _sending[id] == sending;
+    bool isLast() => _sending[id]?.last == request;
 
     try {
       final json = await request;
-      final savedIds = {
-        for (final listId in json['list_ids'] as List) listId as int,
-      };
+      final savedIds = _listIdsFromJson(json);
       sending.confirmed = savedIds.isEmpty
           ? null
           : SavedStore(
@@ -126,14 +124,14 @@ class SavedRepository extends ChangeNotifier {
               listIds: savedIds,
               savedAt: DateTime.parse(json['saved_at'] as String),
             );
-      if (!isLast()) return;
-      _sending.remove(id);
-      _replace(id, sending.confirmed);
-    } catch (error) {
-      if (!isLast()) return;
-      _sending.remove(id);
-      _replace(id, sending.confirmed);
-      rethrow;
+    } catch (_) {
+      if (isLast()) rethrow;
+    } finally {
+      // 마지막 요청이면 서버에 반영된 상태로 맞춘다. 실패했으면 confirmed가 그대로라서 되돌아간다
+      if (isLast()) {
+        _sending.remove(id);
+        _replace(id, sending.confirmed);
+      }
     }
   }
 
@@ -229,7 +227,7 @@ SavedList _listFromJson(JsonMap json) => SavedList(
 
 SavedStore _savedStoreFromJson(JsonMap json) => SavedStore(
   store: storeSummaryFromJson(json),
-  listIds: {for (final id in json['list_ids'] as List) id as int},
+  listIds: _listIdsFromJson(json),
   savedAt: DateTime.parse(json['saved_at'] as String),
 );
 
@@ -237,3 +235,7 @@ SavedLimits _limitsFromJson(JsonMap json) => SavedLimits(
   nameLength: json['name_length'] as int,
   listCount: json['list_count'] as int,
 );
+
+Set<int> _listIdsFromJson(JsonMap json) => {
+  for (final id in json['list_ids'] as List) id as int,
+};
