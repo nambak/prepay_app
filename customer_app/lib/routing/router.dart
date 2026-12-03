@@ -162,7 +162,7 @@ final router = GoRouter(
       ),
     ),
     // 아직 화면이 없는 탭. 화면을 만들면 목록에서 빼고 GoRoute를 따로 둔다.
-    for (final tab in [AppTab.home, AppTab.like])
+    for (final tab in [AppTab.home, AppTab.saved])
       GoRoute(
         path: tab.path,
         builder: (context, state) => ComingSoonScreen(tab: tab),

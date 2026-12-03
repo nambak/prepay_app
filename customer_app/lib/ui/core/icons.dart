@@ -9,8 +9,7 @@ abstract final class AppIcons {
       '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>';
   static const wallet =
       '<path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><path d="M4 8l11-3.5V8"/><path d="M15.5 14h1.5"/>';
-  static const heart =
-      '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>';
+  static const bookmark = '<path d="M6 4h12v16l-6-4-6 4z"/>';
   static const my =
       '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/>';
 
