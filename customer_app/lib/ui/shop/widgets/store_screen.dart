@@ -2,11 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories/saved_repository.dart';
 import '../../../routing/routes.dart';
 import '../../core/format.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/load_error.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../saved/widgets/bookmark_button.dart';
 import '../view_models/store_view_model.dart';
 import 'charge_product_list.dart';
 import 'charge_sheet.dart';
@@ -16,9 +18,14 @@ import 'store_info.dart';
 
 // 가게 상세
 class StoreScreen extends StatelessWidget {
-  const new({super.key, required this.viewModel});
+  const new({
+    super.key,
+    required this.viewModel,
+    required this.savedRepository,
+  });
 
   final StoreViewModel viewModel;
+  final SavedRepository savedRepository;
 
   // 충전 상품 선택에서 결제하기를 누르면 충전 결제로 간다.
   Future<void> _openChargeSheet(BuildContext context) async {
@@ -80,9 +87,9 @@ class StoreScreen extends StatelessWidget {
       bottomNavigationBar: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
-          if (viewModel.store?.chargeProducts.isNotEmpty != true) {
-            return SizedBox.shrink();
-          }
+          final store = viewModel.store;
+          if (store == null) return SizedBox.shrink();
+
           // 충전하기에는 받는 포인트(P)를, 결제하기에는 내는 돈(원)을 보여 준다.
           final amount = viewModel.order.amount;
           return DecoratedBox(
@@ -98,13 +105,32 @@ class StoreScreen extends StatelessWidget {
                   AppSpace.gutter,
                   12,
                 ),
-                child: PrimaryButton(
-                  label: amount > 0
-                      ? '${formatNumber(amount)}P 충전하기'
-                      : '충전 상품을 골라 주세요',
-                  onPressed: amount > 0
-                      ? () => _openChargeSheet(context)
-                      : null,
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    Material(
+                      color: AppColors.bgField,
+                      borderRadius: BorderRadius.circular(AppRadius.button),
+                      clipBehavior: Clip.antiAlias,
+                      child: BookmarkButton(
+                        store.summary,
+                        savedRepository: savedRepository,
+                        size: AppSize.button,
+                      ),
+                    ),
+                    // 충전 상품이 없는 가게는 북마크만 둔다
+                    if (store.chargeProducts.isNotEmpty)
+                      Expanded(
+                        child: PrimaryButton(
+                          label: amount > 0
+                              ? '${formatNumber(amount)}P 충전하기'
+                              : '충전 상품을 골라 주세요',
+                          onPressed: amount > 0
+                              ? () => _openChargeSheet(context)
+                              : null,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),

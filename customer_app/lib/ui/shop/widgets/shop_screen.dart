@@ -1,19 +1,26 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories/saved_repository.dart';
 import '../../../routing/routes.dart' show Routes;
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_tab_bar.dart';
 import '../../core/widgets/load_error.dart';
+import '../../saved/widgets/bookmark_button.dart';
 import '../view_models/shop_view_model.dart';
 import 'store_row.dart';
 
 // 가게찾기
 class ShopScreen extends StatelessWidget {
-  const new({super.key, required this.viewModel});
+  const new({
+    super.key,
+    required this.viewModel,
+    required this.savedRepository,
+  });
 
   final ShopViewModel viewModel;
+  final SavedRepository savedRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +85,10 @@ class ShopScreen extends StatelessWidget {
                                 store,
                                 onTap: () =>
                                     context.push(Routes.store(store.id)),
+                                trailing: BookmarkButton(
+                                  store,
+                                  savedRepository: savedRepository,
+                                ),
                               ),
                             ],
                           ],

@@ -61,17 +61,19 @@ class SvgIcon extends StatelessWidget {
     this.size = 24,
     this.color,
     this.strokeWidth = 1.8,
+    this.filled = false,
   });
 
   final String paths;
   final double size;
   final Color? color;
   final double strokeWidth;
+  final bool filled; // 안을 선과 같은 색으로 채운다
 
   @override
   Widget build(BuildContext context) {
     return SvgPicture.string(
-      '<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="$strokeWidth" '
+      '<svg viewBox="0 0 24 24" fill="${filled ? 'black' : 'none'}" stroke="black" stroke-width="$strokeWidth" '
       'stroke-linecap="round" stroke-linejoin="round">$paths</svg>',
       width: size,
       height: size,

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prepay_app/data/repositories/auth_repository.dart';
+import 'package:prepay_app/data/repositories/saved_repository.dart';
 import 'package:prepay_app/data/repositories/store_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
 import 'package:prepay_app/ui/core/theme.dart';
@@ -43,6 +45,15 @@ StoreRepository _repositoryReturning(Map<String, Object?> json) =>
       ),
     );
 
+// 북마크는 saved_test.dart에서 본다. 여기서는 저장 상태를 받지 않은 채로 둔다
+SavedRepository _savedRepository() {
+  final apiClient = ApiClient(baseUrl: 'http://test');
+  return SavedRepository(
+    apiClient: apiClient,
+    authRepository: AuthRepository(apiClient: apiClient),
+  );
+}
+
 void main() {
   testWidgets('가게 목록은 할인율이 있는 가게에만 할인 배지를 보여 준다.', (tester) async {
     final viewModel = ShopViewModel(
@@ -52,7 +63,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: appTheme,
-        home: ShopScreen(viewModel: viewModel),
+        home: ShopScreen(
+          viewModel: viewModel,
+          savedRepository: _savedRepository(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -78,7 +92,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: appTheme,
-        home: StoreScreen(viewModel: viewModel),
+        home: StoreScreen(
+          viewModel: viewModel,
+          savedRepository: _savedRepository(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

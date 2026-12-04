@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/point_repository.dart';
+import '../data/repositories/saved_repository.dart';
 import '../data/repositories/store_repository.dart';
 import '../data/services/api_client.dart';
 import '../domain/models/charge.dart';
@@ -42,6 +43,10 @@ final _apiClient = ApiClient(baseUrl: _apiBaseUrl);
 final authRepository = AuthRepository(apiClient: _apiClient);
 final _pointRepository = PointRepository(apiClient: _apiClient);
 final _storeRepository = StoreRepository(apiClient: _apiClient);
+final _savedRepository = SavedRepository(
+  apiClient: _apiClient,
+  authRepository: authRepository,
+);
 
 final router = GoRouter(
   initialLocation: Routes.wallet,
@@ -112,18 +117,29 @@ final router = GoRouter(
     GoRoute(
       path: Routes.shop,
       builder: (context, state) => ViewModelScope(
-        create: () => ShopViewModel(storeRepository: _storeRepository)..load(),
-        builder: (viewModel) => ShopScreen(viewModel: viewModel),
+        create: () {
+          // 북마크가 있는 화면을 열 때 저장 상태를 받는다. 받은 적이 있으면 다시 받지 않는다
+          _savedRepository.ensureLoaded();
+          return ShopViewModel(storeRepository: _storeRepository)..load();
+        },
+        builder: (viewModel) =>
+            ShopScreen(viewModel: viewModel, savedRepository: _savedRepository),
       ),
       routes: [
         GoRoute(
           path: ':id',
           builder: (context, state) => ViewModelScope(
-            create: () => StoreViewModel(
-              storeRepository: _storeRepository,
-              storeId: _storeId(state),
-            )..load(),
-            builder: (viewModel) => StoreScreen(viewModel: viewModel),
+            create: () {
+              _savedRepository.ensureLoaded();
+              return StoreViewModel(
+                storeRepository: _storeRepository,
+                storeId: _storeId(state),
+              )..load();
+            },
+            builder: (viewModel) => StoreScreen(
+              viewModel: viewModel,
+              savedRepository: _savedRepository,
+            ),
           ),
           routes: [
             // 충전 결제와 충전 완료. 고른 상품은 가게 상세에서 extra로 받는다.
