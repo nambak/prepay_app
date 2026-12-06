@@ -4,6 +4,7 @@ import '../../../data/repositories/saved_repository.dart';
 import '../../../domain/models/store.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
+import 'save_list_sheet.dart';
 
 // 가게 저장 버튼. 가게찾기 줄·가게 상세·저장한 가게가 같은 저장 상태를 본다
 class BookmarkButton extends StatelessWidget {
@@ -20,21 +21,59 @@ class BookmarkButton extends StatelessWidget {
 
   Future<void> _onTap(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-
-    // 저장 상태를 받기 전이거나 받지 못했으면 다시 받아 보기만 한다
-    if (!savedRepository.loaded) {
-      if (!await savedRepository.ensureLoaded()) {
-        _toast(messenger, '저장한 가게를 불러오지 못했어요. 다시 해 주세요.');
-      }
-      return;
-    }
+    if (!await _loaded(messenger)) return;
 
     final before = savedRepository.listIdsOf(store.id);
     if (before.isEmpty) {
-      _toast(messenger, '기본 리스트에 저장했어요');
+      _toast(
+        messenger,
+        '기본 리스트에 저장했어요',
+        SnackBarAction(label: '리스트 바꾸기', onPressed: () => _pickLists(context)),
+      );
       // 받은 뒤에는 서버가 만들어 둔 기본 리스트가 늘 있다
       await _setLists(messenger, {savedRepository.defaultList!.id});
     } else {
+      _toastCanceled(messenger, before);
+      await _setLists(messenger, {});
+    }
+  }
+
+  // 저장 여부와 상관없이 시트를 연다
+  Future<void> _onLongPress(BuildContext context) async {
+    if (await _loaded(ScaffoldMessenger.of(context)) && context.mounted) {
+      await _pickLists(context);
+    }
+  }
+
+  // 저장 상태를 받기 전이거나 받지 못했으면 다시 받아 보기만 하고 false
+  Future<bool> _loaded(ScaffoldMessengerState messenger) async {
+    if (savedRepository.loaded) return true;
+    if (!await savedRepository.ensureLoaded()) {
+      _toast(messenger, '저장한 가게를 불러오지 못했어요. 다시 해 주세요.');
+    }
+    return false;
+  }
+
+  // 시트에서 고른 리스트로 담는다. 모두 풀면 저장 취소와 같다
+  Future<void> _pickLists(BuildContext context) async {
+    // 토스트 버튼을 누르기 전에 줄이 화면에서 사라졌으면 열지 않는다
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final before = savedRepository.listIdsOf(store.id);
+    final listIds = await showSaveListSheet(
+      context,
+      savedRepository: savedRepository,
+      store: store,
+    );
+    if (listIds == null) return;
+    if (listIds.isEmpty && before.isNotEmpty) {
+      _toastCanceled(messenger, before);
+    }
+    await _setLists(messenger, listIds);
+  }
+
+  // 되돌리기는 빼기 전 리스트로 다시 담는다
+  void _toastCanceled(ScaffoldMessengerState messenger, Set<int> before) =>
       _toast(
         messenger,
         '저장을 취소했어요',
@@ -43,9 +82,6 @@ class BookmarkButton extends StatelessWidget {
           onPressed: () => _setLists(messenger, before),
         ),
       );
-      await _setLists(messenger, {});
-    }
-  }
 
   // 실패하면 저장소가 화면을 되돌려 두니, 여기서는 알리기만 한다
   Future<void> _setLists(
@@ -73,6 +109,7 @@ class BookmarkButton extends StatelessWidget {
           label: '${store.name} 저장',
           child: InkWell(
             onTap: () => _onTap(context),
+            onLongPress: () => _onLongPress(context),
             child: SizedBox.square(
               dimension: size,
               child: Center(

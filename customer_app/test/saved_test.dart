@@ -94,16 +94,24 @@ Future<void> _login(
   String email = 'a@email.com',
 ]) => authRepository.login(email: email, password: 'password1234');
 
-// 저장 API mocking. GET은 saved를 주고, 담기 요청은 보낸 리스트를 그대로 돌려준다
+// 저장 API mocking. GET은 saved를 주고, 리스트 만들기는 id 9로 만들고,
+// 담기 요청은 보낸 리스트를 그대로 돌려준다
 Future<http.Response> Function(http.Request request) _savedServer(
   JsonMap saved,
 ) =>
-    (request) async => request.method == 'GET'
-    ? _json(saved)
-    : _json({
+    (request) async => switch (request.method) {
+      'GET' => _json(saved),
+      'POST' => _json({
+        'id': 9,
+        'name': (jsonDecode(request.body) as JsonMap)['name'],
+        'is_default': false,
+        'store_count': 0,
+      }, 201),
+      _ => _json({
         'list_ids': (jsonDecode(request.body) as JsonMap)['list_ids'],
         'saved_at': '2026-12-01T09:00:00+09:00',
-      });
+      }),
+    };
 
 // 가게찾기와 가게 상세. 가게는 충전 상품이 없는 하루카페 강남점 하나
 StoreRepository _storeRepository() => StoreRepository(
@@ -152,6 +160,24 @@ final _cafeBookmark = find.bySemanticsLabel('하루카페 강남점 저장');
 // 북마크의 눌림 상태. 저장했으면 눌려 있다
 Matcher _pressed(bool pressed) =>
     isSemantics(isButton: true, hasToggledState: true, isToggled: pressed);
+
+// 시트의 리스트 줄 체크 상태
+Matcher _checked(bool checked) =>
+    isSemantics(hasCheckedState: true, isChecked: checked);
+
+// 가게찾기에서 하루카페 강남점의 시트를 연다
+Future<void> _openSheet(WidgetTester tester) async {
+  await tester.longPress(_cafeBookmark);
+  await tester.pumpAndSettle();
+}
+
+// 시트에서 이름 창을 열고 이름을 넣는다
+Future<void> _typeNewList(WidgetTester tester, String name) async {
+  await tester.tap(find.text('새 리스트 만들기'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField), name);
+  await tester.pump();
+}
 
 void main() {
   // 로그인 토큰을 키체인 대신 메모리에 둔다
@@ -593,6 +619,231 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+    });
+  });
+
+  group('SaveListSheet', () {
+    testWidgets('북마크를 길게 누르면 지금 담긴 리스트가 체크된 시트가 열린다', (tester) async {
+      final savedRepository = _repository(
+        [],
+        _savedServer(
+          _saved(
+            [
+              _defaultList,
+              {..._gangnamList, 'store_count': 5},
+            ],
+            [
+              {
+                ..._cafeJson,
+                'list_ids': [7],
+              },
+            ],
+          ),
+        ),
+      );
+      await _pumpShop(tester, savedRepository);
+
+      await _openSheet(tester);
+
+      expect(find.text('담을 리스트'), findsOneWidget);
+      expect(find.text('하루카페 강남점 · 여러 리스트에 담을 수 있어요'), findsOneWidget);
+      expect(tester.getSemantics(find.text('강남 맛집')), _checked(true));
+      expect(tester.getSemantics(find.text('기본 리스트')), _checked(false));
+      expect(find.text('가게 5곳'), findsOneWidget);
+      expect(find.text('가게 없음'), findsOneWidget);
+    });
+
+    testWidgets('시트에서 고르고 완료하면 그 리스트로 담는다', (tester) async {
+      final sent = <http.Request>[];
+      final savedRepository = _repository(
+        sent,
+        _savedServer(
+          _saved(
+            [_defaultList, _gangnamList],
+            [
+              {
+                ..._cafeJson,
+                'list_ids': [7],
+              },
+            ],
+          ),
+        ),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await tester.tap(find.text('기본 리스트'));
+      await tester.pump();
+      expect(tester.getSemantics(find.text('기본 리스트')), _checked(true));
+      await tester.tap(find.text('완료'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('담을 리스트'), findsNothing);
+      expect(sent.last.method, 'PUT');
+      expect(
+        (jsonDecode(sent.last.body) as JsonMap)['list_ids'],
+        unorderedEquals([1, 7]),
+      );
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('모두 풀고 완료하면 저장을 취소하고, 되돌리기로 원래 리스트에 다시 담는다', (tester) async {
+      final sent = <http.Request>[];
+      final savedRepository = _repository(
+        sent,
+        _savedServer(_saved([_defaultList, _gangnamList], [_cafeJson])),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await tester.tap(find.text('기본 리스트'));
+      await tester.tap(find.text('강남 맛집'));
+      await tester.tap(find.text('완료'));
+      await tester.pumpAndSettle();
+
+      expect(jsonDecode(sent.last.body), {'list_ids': []});
+      expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+      expect(find.text('저장을 취소했어요'), findsOneWidget);
+
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(sent.last.body), {
+        'list_ids': [1, 7],
+      });
+    });
+
+    testWidgets('저장 상태를 받기 전에 길게 누르면 시트 대신 먼저 받아 본다', (tester) async {
+      final sent = <http.Request>[];
+      final savedRepository = _repository(sent, (_) async => _json({}, 500));
+      await _pumpShop(tester, savedRepository);
+
+      await _openSheet(tester);
+
+      expect(find.text('담을 리스트'), findsNothing);
+      expect(sent.map((request) => request.method), ['GET', 'GET']);
+      expect(find.text('저장한 가게를 불러오지 못했어요. 다시 해 주세요.'), findsOneWidget);
+    });
+
+    testWidgets('저장 토스트의 리스트 바꾸기로 시트가 열린다', (tester) async {
+      final savedRepository = _repository(
+        [],
+        _savedServer(_saved([_defaultList, _gangnamList])),
+      );
+      await _pumpShop(tester, savedRepository);
+      await tester.tap(_cafeBookmark);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('리스트 바꾸기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('담을 리스트'), findsOneWidget);
+      expect(tester.getSemantics(find.text('기본 리스트')), _checked(true));
+      expect(tester.getSemantics(find.text('강남 맛집')), _checked(false));
+    });
+
+    testWidgets('시트를 그냥 닫으면 담긴 리스트가 그대로다', (tester) async {
+      final sent = <http.Request>[];
+      final savedRepository = _repository(
+        sent,
+        _savedServer(_saved([_defaultList, _gangnamList], [_cafeJson])),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await tester.tap(find.text('기본 리스트'));
+      // 시트 바깥을 눌러 닫는다
+      await tester.tapAt(Offset(195, 100));
+      await tester.pumpAndSettle();
+
+      expect(find.text('담을 리스트'), findsNothing);
+      expect(sent.map((request) => request.method), ['GET']);
+      await _openSheet(tester);
+      expect(tester.getSemantics(find.text('기본 리스트')), _checked(true));
+    });
+
+    testWidgets('리스트가 상한만큼 있으면 시트에서 새로 만들 수 없다', (tester) async {
+      final savedRepository = _repository(
+        [],
+        _savedServer(
+          _saved([
+            _defaultList,
+            for (var id = 2; id <= 20; id++)
+              {..._gangnamList, 'id': id, 'name': '리스트 $id'},
+          ]),
+        ),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      // 리스트가 많아서 아래로 밀어야 보인다
+      await tester.ensureVisible(find.text('새 리스트 만들기'));
+      await tester.pumpAndSettle();
+      expect(find.text('리스트는 20개까지 만들 수 있어요'), findsOneWidget);
+      await tester.tap(find.text('새 리스트 만들기'));
+      await tester.pumpAndSettle();
+      expect(find.text('새 리스트'), findsNothing);
+    });
+  });
+
+  group('ListNameDialog', () {
+    testWidgets('시트에서 새 리스트를 만들면 체크된 채로 생긴다', (tester) async {
+      final sent = <http.Request>[];
+      final savedRepository = _repository(
+        sent,
+        _savedServer(_saved([_defaultList])),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await _typeNewList(tester, '강남역 점심');
+      expect(find.text('새 리스트'), findsOneWidget);
+      expect(find.text('6/15'), findsOneWidget);
+      await tester.tap(find.text('만들기'));
+      await tester.pumpAndSettle();
+
+      expect(sent.last.method, 'POST');
+      expect(jsonDecode(sent.last.body), {'name': '강남역 점심'});
+      expect(find.text('새 리스트'), findsNothing);
+      expect(tester.getSemantics(find.text('강남역 점심')), _checked(true));
+    });
+
+    testWidgets('같은 이름이면 창에서 알려 준다', (tester) async {
+      final server = _savedServer(_saved([_defaultList, _gangnamList]));
+      final savedRepository = _repository(
+        [],
+        (request) async =>
+            request.method == 'POST' ? _json({}, 422) : await server(request),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await _typeNewList(tester, '강남 맛집');
+      await tester.tap(find.text('만들기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('새 리스트'), findsOneWidget);
+      expect(find.text('같은 이름의 리스트가 있어요'), findsOneWidget);
+    });
+
+    testWidgets('이름은 15자까지 쓰고, 빈 이름은 만들 수 없다', (tester) async {
+      final sent = <http.Request>[];
+      final savedRepository = _repository(
+        sent,
+        _savedServer(_saved([_defaultList])),
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await _typeNewList(tester, '가' * 16);
+      expect(find.text('가' * 15), findsOneWidget);
+      expect(find.text('15/15'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '   ');
+      await tester.pump();
+      await tester.tap(find.text('만들기'));
+      await tester.pumpAndSettle();
+      expect(find.text('새 리스트'), findsOneWidget);
+      expect(sent.map((request) => request.method), ['GET']);
     });
   });
 }
