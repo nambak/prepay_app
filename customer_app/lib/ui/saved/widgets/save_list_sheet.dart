@@ -47,6 +47,7 @@ class _SaveListSheetState extends State<_SaveListSheet> {
     maxLength: widget.savedRepository.limits!.nameLength,
     submit: (name) async {
       final list = await widget.savedRepository.createList(name);
+      if (!mounted) return;
       setState(() => _selected.add(list.id));
     },
   );
@@ -62,7 +63,10 @@ class _SaveListSheetState extends State<_SaveListSheet> {
         child: ListenableBuilder(
           listenable: repository,
           builder: (context, _) {
-            final listCount = repository.limits!.listCount;
+            // 로그아웃하면 limits가 비고, 시트가 닫히기 전에 한 번 더 그려질 수 있다
+            final limits = repository.limits;
+            if (limits == null) return SizedBox.shrink();
+            final listCount = limits.listCount;
             final full = repository.lists.length >= listCount;
 
             return Column(

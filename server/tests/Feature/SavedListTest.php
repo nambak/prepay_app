@@ -54,6 +54,16 @@ it('이름은 앞뒤 공백을 빼고 1~15자, 같은 이름은 막는다', func
     $this->postJson('/api/saved-lists', ['name' => '강남 맛집'])->assertCreated();
 });
 
+it('글자 수는 이모지도 보이는 글자 하나로 센다', function () {
+    // 이모지는 코드포인트 2개지만 앱 카운터처럼 1자
+    $this->postJson('/api/saved-lists', ['name' => str_repeat('👍🏻', 15)])->assertCreated();
+    $this->postJson('/api/saved-lists', ['name' => str_repeat('👍🏻', 16)])
+        ->assertJsonValidationErrors(['name' => '리스트 이름 항목은 15자까지 입력할 수 있어요.']);
+    // 기호를 끝없이 붙인 한 글자는 칸 크기에서 막는다
+    $this->postJson('/api/saved-lists', ['name' => 'a'.str_repeat("\u{0301}", 255)])
+        ->assertJsonValidationErrors(['name' => '리스트 이름 항목은 255자까지 입력할 수 있어요.']);
+});
+
 it('리스트는 기본 리스트를 포함해 20개까지 만든다', function () {
     foreach (range(1, 19) as $n) {
         $this->postJson('/api/saved-lists', ['name' => "리스트 {$n}"])->assertCreated();

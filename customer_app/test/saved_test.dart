@@ -413,6 +413,78 @@ void main() {
       expect(await repository.load(), isTrue);
     });
 
+    test('로그아웃 전에 밀려 있던 담기 요청은 다음 회원의 토큰으로 보내지 않는다', () async {
+      final saving = Completer<http.Response>();
+      final puts = <String>[];
+      final apiClient = _apiClient((request) {
+        if (request.method == 'PUT') puts.add(request.body);
+        return switch (request.url.path) {
+          '/api/login' => Future.value(_json({'token': '1|a'})),
+          '/api/logout' => Future.value(http.Response('', 204)),
+          '/api/saved' => Future.value(_json(_saved([_defaultList]))),
+          _ => saving.future,
+        };
+      });
+      final authRepository = AuthRepository(apiClient: apiClient);
+      final repository = SavedRepository(
+        apiClient: apiClient,
+        authRepository: authRepository,
+      );
+      await _login(authRepository);
+      await repository.load();
+
+      // 저장 응답을 기다리는 동안 취소를 누르고, 다른 회원으로 바꾼다
+      final save = repository.setLists(_cafe, {1});
+      final cancel = repository.setLists(_cafe, {});
+      await authRepository.logout();
+      await _login(authRepository, 'b@email.com');
+      saving.complete(
+        _json({
+          'list_ids': [1],
+          'saved_at': '2026-12-01T09:00:00+09:00',
+        }),
+      );
+      await save;
+      await cancel;
+
+      expect(puts, ['{"list_ids":[1]}']);
+    });
+
+    test('로그아웃 전에 만든 리스트는 다음 회원의 리스트에 넣지 않는다', () async {
+      final creating = Completer<http.Response>();
+      final apiClient = _apiClient(
+        (request) => switch (request.url.path) {
+          '/api/login' => Future.value(_json({'token': '1|a'})),
+          '/api/logout' => Future.value(http.Response('', 204)),
+          '/api/saved' => Future.value(_json(_saved([_defaultList]))),
+          _ => creating.future,
+        },
+      );
+      final authRepository = AuthRepository(apiClient: apiClient);
+      final repository = SavedRepository(
+        apiClient: apiClient,
+        authRepository: authRepository,
+      );
+      await _login(authRepository);
+      await repository.load();
+
+      final create = repository.createList('데이트');
+      await authRepository.logout();
+      await _login(authRepository, 'b@email.com');
+      await repository.load();
+      creating.complete(
+        _json({
+          'id': 8,
+          'name': '데이트',
+          'is_default': false,
+          'store_count': 0,
+        }, 201),
+      );
+
+      await expectLater(create, throwsStateError);
+      expect(repository.lists.map((list) => list.name), ['기본 리스트']);
+    });
+
     test('리스트를 만들거나 이름을 바꾸면 서버 응답으로 바뀐다', () async {
       final sent = <http.Request>[];
       final repository = _repository(
@@ -782,6 +854,22 @@ void main() {
       await tester.tap(find.text('새 리스트 만들기'));
       await tester.pumpAndSettle();
       expect(find.text('새 리스트'), findsNothing);
+    });
+
+    testWidgets('시트를 연 채로 로그아웃돼도 오류 없이 비운다', (tester) async {
+      final apiClient = _apiClient(_savedServer(_saved([_defaultList])));
+      final authRepository = AuthRepository(apiClient: apiClient);
+      final savedRepository = SavedRepository(
+        apiClient: apiClient,
+        authRepository: authRepository,
+      );
+      await _pumpShop(tester, savedRepository);
+      await _openSheet(tester);
+
+      await authRepository.logout();
+      await tester.pump();
+
+      expect(find.text('담을 리스트'), findsNothing);
     });
   });
 

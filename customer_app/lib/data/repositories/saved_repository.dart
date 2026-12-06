@@ -140,17 +140,24 @@ class SavedRepository extends ChangeNotifier {
     int storeId,
     Set<int> listIds,
   ) async {
+    final session = _session;
     try {
       await previous;
     } catch (_) {
       // 앞 요청의 실패는 요청한 쪽이 처리한다
     }
+    // 기다리는 사이 로그아웃했으면 보내지 않는다. 다음 회원의 토큰으로 나가면 그 회원의 저장이 바뀐다
+    if (session != _session) throw StateError('로그아웃해서 보내지 않는 담기 요청');
     return _apiClient.putSaved(storeId, listIds.toList()..sort());
   }
 
   // 서버가 만든 뒤에 목록 끝에 추가한다
   Future<SavedList> createList(String name) async {
-    final list = _listFromJson(await _apiClient.createSavedList(name));
+    final session = _session;
+    final json = await _apiClient.createSavedList(name);
+    // 그사이 로그아웃했으면 앞 회원의 리스트라 넣지 않는다
+    if (session != _session) throw StateError('로그아웃해서 버린 리스트');
+    final list = _listFromJson(json);
     _lists = [..._lists, list];
     notifyListeners();
     return list;
