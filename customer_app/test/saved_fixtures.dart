@@ -9,7 +9,8 @@ import 'package:prepay_app/data/repositories/saved_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
 import 'package:prepay_app/domain/models/store.dart';
 
-// 저장한 가게 테스트(saved_repository_test, bookmark_test)가 같이 쓰는 가게·응답 조각과 저장 API mocking
+// 저장한 가게 테스트(saved_repository_test, bookmark_test, saved_screen_test)가 같이 쓰는
+// 가게·응답 조각과 저장 API mocking
 
 final cafe = StoreSummary(
   id: 3,
