@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:prepay_app/ui/core/theme.dart';
 import 'package:prepay_app/ui/core/view_model.dart';
 import 'package:prepay_app/ui/core/widgets/labeled_field.dart';
 import 'package:prepay_app/ui/core/widgets/primary_button.dart';
+import 'package:prepay_app/ui/core/widgets/tab_header.dart';
 import 'package:prepay_app/ui/core/widgets/view_model_scope.dart';
 
 // 테스트용 view model. 정한 때에 알린다.
@@ -112,5 +114,17 @@ void main() {
     await tester.pumpWidget(SizedBox());
     expect(tester.takeException(), isNull);
     expect(created, 1);
+  });
+
+  testWidgets('탭 제목줄은 글자를 3.1배로 키워도 제목이 잘리지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(_app(TabHeader('가게찾기')));
+
+    final title = tester.renderObject<RenderParagraph>(find.text('가게찾기'));
+    expect(
+      title.size.height,
+      greaterThanOrEqualTo(title.getMinIntrinsicHeight(title.size.width)),
+    );
   });
 }

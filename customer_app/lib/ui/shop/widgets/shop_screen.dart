@@ -4,6 +4,7 @@ import '../../../data/repositories/saved_repository.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_tab_bar.dart';
 import '../../core/widgets/load_error.dart';
+import '../../core/widgets/tab_header.dart';
 import '../view_models/shop_view_model.dart';
 import 'store_list.dart';
 
@@ -27,21 +28,7 @@ class ShopScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpace.gutter,
-                8,
-                AppSpace.gutter,
-                0,
-              ),
-              child: SizedBox(
-                height: AppSize.appBar,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('가게찾기', style: AppText.title),
-                ),
-              ),
-            ),
+            TabHeader('가게찾기'),
             Expanded(
               child: ListenableBuilder(
                 listenable: viewModel,

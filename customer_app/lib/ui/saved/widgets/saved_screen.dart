@@ -10,6 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_tab_bar.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/load_error.dart';
+import '../../core/widgets/tab_header.dart';
 import '../../shop/widgets/store_list.dart';
 
 // 저장한 가게. 칩으로 리스트를 고르면 그 리스트에 담은 가게만 보인다
@@ -43,27 +44,12 @@ class _SavedScreenState extends State<SavedScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpace.gutter, 8, 8, 0),
-              // 화면 제목이라 내 가게처럼 글자를 1.3배까지만 키운다
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.3,
-                child: SizedBox(
-                  height: AppSize.appBar,
-                  child: Row(
-                    children: [
-                      Expanded(child: Text('저장한 가게', style: AppText.title)),
-                      IconButton(
-                        onPressed: () => context.push(Routes.savedLists),
-                        tooltip: '저장 리스트 관리',
-                        icon: SvgIcon(
-                          AppIcons.settings,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            TabHeader(
+              '저장한 가게',
+              action: IconButton(
+                onPressed: () => context.push(Routes.savedLists),
+                tooltip: '저장 리스트 관리',
+                icon: SvgIcon(AppIcons.settings, color: AppColors.textPrimary),
               ),
             ),
             Expanded(
