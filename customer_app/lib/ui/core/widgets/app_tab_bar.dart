@@ -9,7 +9,7 @@ enum AppTab {
   home('홈', AppIcons.home, Routes.home),
   shop('가게찾기', AppIcons.shop, Routes.shop),
   wallet('내 가게', AppIcons.wallet, Routes.wallet),
-  like('좋아요', AppIcons.heart, Routes.likes),
+  saved('저장', AppIcons.bookmark, Routes.saved),
   my('내 정보', AppIcons.my, Routes.my);
 
   const new(this.label, this.icon, this.path);

@@ -62,4 +62,12 @@ class StoreDetail {
   int? get maxDiscountRate => chargeProducts.isEmpty
       ? null
       : chargeProducts.map((product) => product.discountRate).reduce(max);
+
+  // 가게 목록 한 줄과 같은 모양. 북마크로 저장할 때 쓴다
+  StoreSummary get summary => StoreSummary(
+    id: id,
+    name: name,
+    kind: kind,
+    maxDiscountRate: maxDiscountRate,
+  );
 }

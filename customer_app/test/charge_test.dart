@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prepay_app/data/repositories/auth_repository.dart';
 import 'package:prepay_app/data/repositories/point_repository.dart';
+import 'package:prepay_app/data/repositories/saved_repository.dart';
 import 'package:prepay_app/data/repositories/store_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
 import 'package:prepay_app/domain/models/charge.dart';
@@ -55,6 +57,15 @@ FilledButton _button(WidgetTester tester, String label) =>
       find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
     );
 
+// 북마크는 saved_test.dart에서 본다. 여기서는 저장 상태를 받지 않은 채로 둔다
+SavedRepository _savedRepository() {
+  final apiClient = ApiClient(baseUrl: 'http://test');
+  return SavedRepository(
+    apiClient: apiClient,
+    authRepository: AuthRepository(apiClient: apiClient),
+  );
+}
+
 void main() {
   testWidgets('가게 상세에서 고른 상품으로 결제하면 충전 완료를 보여 준다', (tester) async {
     _usePhoneSize(tester);
@@ -75,7 +86,10 @@ void main() {
       routes: [
         GoRoute(
           path: '/shop/:id',
-          builder: (context, state) => StoreScreen(viewModel: storeViewModel),
+          builder: (context, state) => StoreScreen(
+            viewModel: storeViewModel,
+            savedRepository: _savedRepository(),
+          ),
           routes: [
             GoRoute(
               path: 'charge',
@@ -156,7 +170,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: appTheme,
-        home: StoreScreen(viewModel: viewModel),
+        home: StoreScreen(
+          viewModel: viewModel,
+          savedRepository: _savedRepository(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

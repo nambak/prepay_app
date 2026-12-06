@@ -6,7 +6,7 @@ abstract final class Routes {
   static const shop = '/shop';
   static const wallet = '/wallet';
   static const pointUseDone = '/wallet/use-done';
-  static const likes = '/likes';
+  static const saved = '/saved';
   static const my = '/my';
   static const settings = '/my/settings';
   static const withdraw = '/my/withdraw';

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\SavedList;
+use App\Rules\MaxGraphemes;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,9 @@ class SavedListRequest extends FormRequest
             'name' => [
                 'required',
                 'string',
-                'max:'.SavedList::NAME_LENGTH,
+                new MaxGraphemes(SavedList::NAME_LENGTH),
+                // 글자 하나에 붙는 기호는 끝없이 붙일 수 있어서, 칸 크기(255)도 넘지 않게 한다
+                'max:255',
                 Rule::unique('saved_lists')
                     ->where('user_id', $this->user()->id)
                     ->ignore($this->route('saved_list')),

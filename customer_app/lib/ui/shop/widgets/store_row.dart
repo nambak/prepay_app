@@ -6,57 +6,66 @@ import '../../core/widgets/discount_badge.dart';
 import '../../core/widgets/store_thumb.dart';
 
 class StoreRow extends StatelessWidget {
-  const new(this.store, {super.key, required this.onTap});
+  const new(this.store, {super.key, required this.onTap, this.trailing});
 
   final StoreSummary store;
   final VoidCallback onTap;
+  final Widget? trailing; // 줄 오른쪽. 줄을 누르는 것과 따로 눌린다
 
   @override
   Widget build(BuildContext context) {
     final rate = store.maxDiscountRate;
 
-    return InkWell(
-      onTap: onTap,
-      child: SizedBox(
-        height: 104,
-        child: Row(
-          spacing: 14,
-          children: [
-            StoreThumb(
-              store.kind,
-              size: 68,
-              radius: AppRadius.chip,
-              iconSize: 30,
-            ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 3,
+    return Row(
+      spacing: 4,
+      children: [
+        Expanded(
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: 104,
+              child: Row(
+                spacing: 14,
                 children: [
-                  Text(
-                    store.name,
-                    style: AppText.inputBold,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  StoreThumb(
+                    store.kind,
+                    size: 68,
+                    radius: AppRadius.chip,
+                    iconSize: 30,
                   ),
-                  Text(
-                    store.kind.label,
-                    style: AppText.secondary.copyWith(
-                      color: AppColors.textMuted,
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 3,
+                      children: [
+                        Text(
+                          store.name,
+                          style: AppText.inputBold,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          store.kind.label,
+                          style: AppText.secondary.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        if (rate != null && rate > 0)
+                          Padding(
+                            padding: EdgeInsets.only(top: 3),
+                            child: DiscountBadge('최대 $rate%'),
+                          ),
+                      ],
                     ),
                   ),
-                  if (rate != null && rate > 0)
-                    Padding(
-                      padding: EdgeInsets.only(top: 3),
-                      child: DiscountBadge('최대 $rate%'),
-                    ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
-      ),
+        ?trailing,
+      ],
     );
   }
 }
