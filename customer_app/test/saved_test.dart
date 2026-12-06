@@ -913,7 +913,7 @@ void main() {
       expect(find.text('같은 이름의 리스트가 있어요'), findsOneWidget);
     });
 
-    testWidgets('이름은 15자까지 쓰고, 빈 이름은 만들 수 없다', (tester) async {
+    testWidgets('이름은 15자까지 쓰고, 빈 이름이나 기호를 끝없이 붙인 이름은 만들 수 없다', (tester) async {
       final sent = <http.Request>[];
       final savedRepository = _repository(
         sent,
@@ -928,6 +928,14 @@ void main() {
 
       await tester.enterText(find.byType(TextField), '   ');
       await tester.pump();
+      await tester.tap(find.text('만들기'));
+      await tester.pumpAndSettle();
+      expect(find.text('새 리스트'), findsOneWidget);
+
+      // 한 글자에 기호를 255개 붙이면 1자지만 서버 제한(255자)을 넘는다
+      await tester.enterText(find.byType(TextField), 'a${'\u0301' * 255}');
+      await tester.pump();
+      expect(find.text('1/15'), findsOneWidget);
       await tester.tap(find.text('만들기'));
       await tester.pumpAndSettle();
       expect(find.text('새 리스트'), findsOneWidget);

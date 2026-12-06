@@ -57,6 +57,13 @@ class _ListNameDialogState extends State<_ListNameDialog> {
     super.dispose();
   }
 
+  // 빈 이름은 보낼 수 없다. 글자 하나에 기호를 끝없이 붙인 이름은 15자 안이어도
+  // 서버 제한(255자)을 넘어서 막는다
+  bool get _canSubmit {
+    final name = _name.text.trim();
+    return name.isNotEmpty && name.runes.length <= 255;
+  }
+
   Future<void> _submit() async {
     setState(() {
       _submitting = true;
@@ -141,7 +148,7 @@ class _ListNameDialogState extends State<_ListNameDialog> {
                     child: PrimaryButton(
                       label: widget.action,
                       loading: _submitting,
-                      onPressed: _name.text.trim().isEmpty ? null : _submit,
+                      onPressed: _canSubmit ? _submit : null,
                     ),
                   ),
                 ],
