@@ -10,8 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_tab_bar.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/load_error.dart';
-import '../../shop/widgets/store_row.dart';
-import 'bookmark_button.dart';
+import '../../shop/widgets/store_list.dart';
 
 // 저장한 가게. 칩으로 리스트를 고르면 그 리스트에 담은 가게만 보인다
 class SavedScreen extends StatefulWidget {
@@ -82,10 +81,10 @@ class _SavedScreenState extends State<SavedScreen> {
 
                   final stores = _repository.stores;
                   // 고른 리스트를 지웠으면 전체로 보인다
-                  final listId = _repository.lists
-                      .where((list) => list.id == _listId)
-                      .firstOrNull
-                      ?.id;
+                  final listId =
+                      _repository.lists.any((list) => list.id == _listId)
+                      ? _listId
+                      : null;
                   final shown = listId == null
                       ? stores
                       : [
@@ -109,7 +108,7 @@ class _SavedScreenState extends State<SavedScreen> {
                             if (stores.isEmpty)
                               EmptyState(
                                 '아직 저장한 가게가 없어요',
-                                '가게찾기에서 저장 버튼을 눌러 보세요',
+                                message: '가게찾기에서 저장 버튼을 눌러 보세요',
                                 icon: AppIcons.bookmark,
                                 actionLabel: '가게 찾기',
                                 onAction: () => context.go(Routes.shop),
@@ -117,7 +116,6 @@ class _SavedScreenState extends State<SavedScreen> {
                             else if (shown.isEmpty)
                               EmptyState(
                                 '이 리스트에 담은 가게가 없어요',
-                                null,
                                 icon: AppIcons.bookmark,
                               )
                             else
@@ -190,23 +188,21 @@ class _ListChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         // 칩은 36이고, 위아래를 더해 누르는 영역을 44로 한다
-        child: Padding(
-          padding: EdgeInsets.symmetric(
+        child: Container(
+          margin: EdgeInsets.symmetric(
             vertical: (AppSize.touchTarget - AppSize.chip) / 2,
           ),
-          child: Container(
-            constraints: BoxConstraints(minHeight: AppSize.chip),
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.textPrimary : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.chip),
-            ),
-            child: Text(
-              label,
-              style: AppText.labelMedium.copyWith(
-                color: selected ? AppColors.surface : AppColors.textPrimary,
-              ),
+          constraints: BoxConstraints(minHeight: AppSize.chip),
+          padding: EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.textPrimary : AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+          ),
+          child: Text(
+            label,
+            style: AppText.labelMedium.copyWith(
+              color: selected ? AppColors.surface : AppColors.textPrimary,
             ),
           ),
         ),
@@ -271,24 +267,9 @@ class _SavedStores extends StatelessWidget {
             style: AppText.label.copyWith(color: AppColors.textMuted),
           ),
         ),
-        AppCard(
-          padding: EdgeInsets.symmetric(horizontal: AppSpace.gutter),
-          child: Column(
-            children: [
-              for (final (index, saved) in stores.indexed) ...[
-                if (index > 0) Divider(height: 1, color: AppColors.borderInner),
-                StoreRow(
-                  saved.store,
-                  onTap: () => context.push(Routes.store(saved.store.id)),
-                  trailing: BookmarkButton(
-                    saved.store,
-                    savedRepository: savedRepository,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+        StoreList([
+          for (final saved in stores) saved.store,
+        ], savedRepository: savedRepository),
       ],
     );
   }

@@ -6,9 +6,9 @@ import '../tokens.dart';
 // 보여 줄 것이 없을 때: 아이콘, 제목, 설명, 필요하면 보조 버튼
 class EmptyState extends StatelessWidget {
   const new(
-    this.title,
-    this.message, {
+    this.title, {
     super.key,
+    this.message,
     this.icon = AppIcons.receipt,
     this.actionLabel,
     this.onAction,
@@ -22,8 +22,6 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final message = this.message;
-    final actionLabel = this.actionLabel;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpace.gutter, vertical: 48),
       child: Column(
@@ -45,13 +43,13 @@ class EmptyState extends StatelessWidget {
             ),
           ),
           Text(title, textAlign: TextAlign.center, style: AppText.inputBold),
-          if (message != null)
+          if (message case final message?)
             Text(
               message,
               textAlign: TextAlign.center,
               style: AppText.secondary.copyWith(color: AppColors.textMuted),
             ),
-          if (actionLabel != null)
+          if (actionLabel case final actionLabel?)
             Padding(
               padding: EdgeInsets.only(top: 6),
               child: TextButton(

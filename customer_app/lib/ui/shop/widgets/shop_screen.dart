@@ -1,15 +1,11 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/saved_repository.dart';
-import '../../../routing/routes.dart' show Routes;
 import '../../core/tokens.dart';
-import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_tab_bar.dart';
 import '../../core/widgets/load_error.dart';
-import '../../saved/widgets/bookmark_button.dart';
 import '../view_models/shop_view_model.dart';
-import 'store_row.dart';
+import 'store_list.dart';
 
 // 가게찾기
 class ShopScreen extends StatelessWidget {
@@ -69,31 +65,7 @@ class ShopScreen extends StatelessWidget {
                   return ListView(
                     padding: EdgeInsets.only(top: 8, bottom: 24),
                     children: [
-                      AppCard(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpace.gutter,
-                        ),
-                        child: Column(
-                          children: [
-                            for (final (index, store) in stores.indexed) ...[
-                              if (index > 0)
-                                Divider(
-                                  height: 1,
-                                  color: AppColors.borderInner,
-                                ),
-                              StoreRow(
-                                store,
-                                onTap: () =>
-                                    context.push(Routes.store(store.id)),
-                                trailing: BookmarkButton(
-                                  store,
-                                  savedRepository: savedRepository,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                      StoreList(stores, savedRepository: savedRepository),
                     ],
                   );
                 },

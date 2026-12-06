@@ -1,9 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:prepay_app/data/repositories/auth_repository.dart';
 import 'package:prepay_app/data/repositories/saved_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
@@ -18,6 +18,16 @@ final cafe = StoreSummary(
   kind: StoreKind.cafe,
   maxDiscountRate: 5,
 );
+
+// 시안과 같은 390x844 화면
+void usePhoneSize(WidgetTester tester) {
+  tester.view.physicalSize = Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+// 하루카페 강남점 줄의 저장 버튼
+final cafeBookmark = find.bySemanticsLabel('하루카페 강남점 저장');
 
 // 서버 응답 조각
 final defaultList = {

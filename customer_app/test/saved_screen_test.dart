@@ -36,7 +36,7 @@ void main() {
     final sent = <http.Request>[];
     await _pumpSaved(tester, buildSavedRepository(sent, savedServer(_saved)));
 
-    await tester.tap(_cafeBookmark);
+    await tester.tap(cafeBookmark);
     await tester.pumpAndSettle();
     expect(_rowNames(tester), ['정육식당', '봄꽃집']);
     expect(find.text('가게 2곳'), findsOneWidget);
@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('강남 맛집 1'));
     await tester.pump();
 
-    await tester.tap(_cafeBookmark);
+    await tester.tap(cafeBookmark);
     await tester.pumpAndSettle();
     expect(tester.getSemantics(find.text('강남 맛집 0')), _selected(true));
     expect(find.text('이 리스트에 담은 가게가 없어요'), findsOneWidget);
@@ -138,8 +138,6 @@ final _saved = savedJson(
   ],
 );
 
-final _cafeBookmark = find.bySemanticsLabel('하루카페 강남점 저장');
-
 // 리스트 칩의 고름 상태
 Matcher _selected(bool selected) =>
     isSemantics(hasSelectedState: true, isSelected: selected);
@@ -155,9 +153,7 @@ Future<GoRouter> _pumpSaved(
   WidgetTester tester,
   SavedRepository savedRepository,
 ) async {
-  tester.view.physicalSize = Size(390, 844);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhoneSize(tester);
 
   final router = GoRouter(
     initialLocation: '/saved',

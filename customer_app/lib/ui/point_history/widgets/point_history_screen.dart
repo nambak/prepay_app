@@ -107,7 +107,7 @@ class _HistoryList extends StatelessWidget {
         // 공유포인트는 기록이 없어서 거를 것도 없다
         if (viewModel.tab != HistoryTab.shared) HistoryFilterBar(viewModel),
         if (viewModel.records.isEmpty)
-          EmptyState(title, message)
+          EmptyState(title, message: message)
         else
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

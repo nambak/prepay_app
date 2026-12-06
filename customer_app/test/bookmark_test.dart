@@ -35,19 +35,12 @@ StoreRepository _storeRepository() => StoreRepository(
   ),
 );
 
-// 시안과 같은 390x844 화면
-void _usePhoneSize(WidgetTester tester) {
-  tester.view.physicalSize = Size(390, 844);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
-
 // 가게찾기를 띄운다. 저장 상태는 화면을 열 때처럼 함께 받는다
 Future<void> _pumpShop(
   WidgetTester tester,
   SavedRepository savedRepository,
 ) async {
-  _usePhoneSize(tester);
+  usePhoneSize(tester);
   savedRepository.load();
   await tester.pumpWidget(
     MaterialApp(
@@ -61,8 +54,6 @@ Future<void> _pumpShop(
   await tester.pumpAndSettle();
 }
 
-final _cafeBookmark = find.bySemanticsLabel('하루카페 강남점 저장');
-
 // 북마크의 눌림 상태. 저장했으면 눌려 있다
 Matcher _pressed(bool pressed) =>
     isSemantics(isButton: true, hasToggledState: true, isToggled: pressed);
@@ -73,7 +64,7 @@ Matcher _checked(bool checked) =>
 
 // 가게찾기에서 하루카페 강남점의 시트를 연다
 Future<void> _openSheet(WidgetTester tester) async {
-  await tester.longPress(_cafeBookmark);
+  await tester.longPress(cafeBookmark);
   await tester.pumpAndSettle();
 }
 
@@ -97,12 +88,12 @@ void main() {
         savedServer(savedJson([defaultList, gangnamList])),
       );
       await _pumpShop(tester, savedRepository);
-      expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+      expect(tester.getSemantics(cafeBookmark), _pressed(false));
 
-      await tester.tap(_cafeBookmark);
+      await tester.tap(cafeBookmark);
       await tester.pumpAndSettle();
 
-      expect(tester.getSemantics(_cafeBookmark), _pressed(true));
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
       expect(find.text('기본 리스트에 저장했어요'), findsOneWidget);
       expect(sent.last.method, 'PUT');
       expect(sent.last.url.path, '/api/stores/3/saved');
@@ -118,17 +109,17 @@ void main() {
         savedServer(savedJson([defaultList, gangnamList], [cafeJson])),
       );
       await _pumpShop(tester, savedRepository);
-      expect(tester.getSemantics(_cafeBookmark), _pressed(true));
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
 
-      await tester.tap(_cafeBookmark);
+      await tester.tap(cafeBookmark);
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+      expect(tester.getSemantics(cafeBookmark), _pressed(false));
       expect(find.text('저장을 취소했어요'), findsOneWidget);
       expect(jsonDecode(sent.last.body), {'list_ids': []});
 
       await tester.tap(find.text('되돌리기'));
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(_cafeBookmark), _pressed(true));
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
       expect(jsonDecode(sent.last.body), {
         'list_ids': [1, 7],
       });
@@ -143,10 +134,10 @@ void main() {
       );
       await _pumpShop(tester, savedRepository);
 
-      await tester.tap(_cafeBookmark);
+      await tester.tap(cafeBookmark);
       await tester.pumpAndSettle();
 
-      expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+      expect(tester.getSemantics(cafeBookmark), _pressed(false));
       expect(find.text('저장하지 못했어요. 다시 해 주세요.'), findsOneWidget);
       expect(find.text('기본 리스트에 저장했어요'), findsNothing);
     });
@@ -161,16 +152,16 @@ void main() {
 
       // 저장했는지 모르니 눌림 상태가 없다
       expect(
-        tester.getSemantics(_cafeBookmark),
+        tester.getSemantics(cafeBookmark),
         isSemantics(isButton: true, hasToggledState: false),
       );
       final icon = find.descendant(
-        of: _cafeBookmark,
+        of: cafeBookmark,
         matching: find.byType(SvgIcon),
       );
       expect(tester.widget<SvgIcon>(icon).color, AppColors.iconMuted);
 
-      await tester.tap(_cafeBookmark);
+      await tester.tap(cafeBookmark);
       await tester.pumpAndSettle();
 
       expect(sent.map((request) => request.method), ['GET', 'GET']);
@@ -178,7 +169,7 @@ void main() {
     });
 
     testWidgets('가게 상세에서 저장을 풀고 뒤로 가면 가게찾기 줄도 비어 있다', (tester) async {
-      _usePhoneSize(tester);
+      usePhoneSize(tester);
       final storeRepository = _storeRepository();
       final savedRepository = buildSavedRepository(
         [],
@@ -221,14 +212,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // 충전 상품이 없는 가게도 하단에 큰 북마크가 있다
-      expect(tester.getSize(_cafeBookmark), Size(56, 56));
-      expect(tester.getSemantics(_cafeBookmark), _pressed(true));
-      await tester.tap(_cafeBookmark);
+      expect(tester.getSize(cafeBookmark), Size(56, 56));
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
+      await tester.tap(cafeBookmark);
       await tester.pumpAndSettle();
 
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+      expect(tester.getSemantics(cafeBookmark), _pressed(false));
     });
   });
 
@@ -312,7 +303,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(jsonDecode(sent.last.body), {'list_ids': []});
-      expect(tester.getSemantics(_cafeBookmark), _pressed(false));
+      expect(tester.getSemantics(cafeBookmark), _pressed(false));
       expect(find.text('저장을 취소했어요'), findsOneWidget);
 
       await tester.tap(find.text('되돌리기'));
@@ -343,7 +334,7 @@ void main() {
         savedServer(savedJson([defaultList, gangnamList])),
       );
       await _pumpShop(tester, savedRepository);
-      await tester.tap(_cafeBookmark);
+      await tester.tap(cafeBookmark);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('리스트 바꾸기'));
