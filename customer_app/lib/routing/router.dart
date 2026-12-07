@@ -23,6 +23,7 @@ import '../ui/my/widgets/settings_screen.dart';
 import '../ui/my/widgets/withdraw_screen.dart';
 import '../ui/point_history/view_models/point_history_view_model.dart';
 import '../ui/point_history/widgets/point_history_screen.dart';
+import '../ui/saved/widgets/saved_lists_screen.dart';
 import '../ui/saved/widgets/saved_screen.dart';
 import '../ui/shop/view_models/shop_view_model.dart';
 import '../ui/shop/view_models/store_view_model.dart';
@@ -182,6 +183,13 @@ final router = GoRouter(
       path: Routes.saved,
       builder: (context, state) =>
           SavedScreen(savedRepository: _savedRepository),
+      routes: [
+        GoRoute(
+          path: 'lists',
+          builder: (context, state) =>
+              SavedListsScreen(savedRepository: _savedRepository),
+        ),
+      ],
     ),
     // 아직 화면이 없는 탭. 화면을 만들면 목록에서 빼고 GoRoute를 따로 둔다.
     for (final tab in [AppTab.home])

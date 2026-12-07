@@ -169,12 +169,27 @@ class SavedRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 삭제한 리스트에만 있던 가게는 서버가 기본 리스트로 옮긴다. 그 규칙을 앱에 다시 쓰지 않고 다시 받는다
+  // 지운 리스트에만 있던 가게는 서버처럼 기본 리스트로 옮긴다(담은 시각은 그대로)
+  // 다시 받지 않는다. 받는 중에 확정된 담기를 늦게 온 응답이 덮어쓰기 때문
   Future<void> deleteList(int id) async {
     await _apiClient.deleteSavedList(id);
-    // 지우기 전에 보낸 받기 요청에는 지운 리스트가 남아 있어서, 끝나길 기다렸다가 새로 받는다
-    await _loading;
-    await load();
+    for (final saved in _stores.values.toList()) {
+      if (!saved.listIds.contains(id)) continue;
+      final rest = saved.listIds.difference({id});
+      _replace(
+        saved.store.id,
+        SavedStore(
+          store: saved.store,
+          listIds: rest.isEmpty ? {defaultList!.id} : rest,
+          savedAt: saved.savedAt,
+        ),
+      );
+    }
+    _lists = [
+      for (final list in _lists)
+        if (list.id != id) list,
+    ];
+    notifyListeners();
   }
 
   // 가게 하나의 저장 상태를 바꾸고, 바뀐 만큼 리스트의 가게 수를 고친다. saved가 null이면 저장 취소

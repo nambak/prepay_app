@@ -356,21 +356,27 @@ void main() {
     );
   });
 
-  test('리스트를 지우면 다시 받는다', () async {
+  test('리스트를 지우면 그 리스트에만 있던 가게는 기본 리스트로 옮기고, 다시 받지 않는다', () async {
     final sent = <http.Request>[];
     final repository = buildSavedRepository(
       sent,
-      (request) async => switch (request.method) {
-        'DELETE' => http.Response('', 204),
-        // 지운 뒤에 받으면 지운 리스트가 없다
-        _ => jsonResponse(
-          savedJson(
-            sent.any((request) => request.method == 'DELETE')
-                ? [defaultList]
-                : [defaultList, gangnamList],
-          ),
-        ),
-      },
+      (request) async => request.method == 'DELETE'
+          ? http.Response('', 204)
+          : jsonResponse(
+              savedJson(
+                [
+                  {...defaultList, 'store_count': 1},
+                  {...gangnamList, 'store_count': 2},
+                ],
+                [
+                  cafeJson,
+                  {
+                    ...flowerJson,
+                    'list_ids': [7],
+                  },
+                ],
+              ),
+            ),
     );
     await repository.load();
 
@@ -379,8 +385,17 @@ void main() {
     expect(sent.map((request) => '${request.method} ${request.url.path}'), [
       'GET /api/saved',
       'DELETE /api/saved-lists/7',
-      'GET /api/saved',
     ]);
-    expect(repository.lists.map((list) => list.id), [1]);
+    expect(repository.lists.map((list) => (list.id, list.storeCount)), [
+      (1, 2),
+    ]);
+    expect(repository.listIdsOf(3), {1});
+    expect(repository.listIdsOf(5), {1});
+    // 옮겨도 담은 시각은 그대로라 순서가 바뀌지 않는다
+    expect(repository.stores.map((saved) => saved.store.id), [3, 5]);
+    expect(
+      repository.stores.last.savedAt,
+      DateTime.parse('2026-11-29T18:30:00+09:00'),
+    );
   });
 }

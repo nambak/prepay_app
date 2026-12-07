@@ -95,8 +95,8 @@ Future<void> login(
   String email = 'a@email.com',
 ]) => authRepository.login(email: email, password: 'password1234');
 
-// 저장 API mocking. GET은 saved를 주고, 리스트 만들기는 id 9로 만들고,
-// 담기 요청은 보낸 리스트를 그대로 돌려준다
+// 저장 API mocking. GET은 saved를 주고, 리스트 만들기는 id 9로 만들고, 이름 바꾸기는
+// 보낸 이름으로 바꾸고, 지우기는 204, 담기 요청은 보낸 리스트를 그대로 돌려준다
 Future<http.Response> Function(http.Request request) savedServer(
   JsonMap saved,
 ) =>
@@ -108,6 +108,14 @@ Future<http.Response> Function(http.Request request) savedServer(
         'is_default': false,
         'store_count': 0,
       }, 201),
+      'DELETE' => http.Response('', 204),
+      _ when request.url.path.startsWith('/api/saved-lists/') => jsonResponse({
+        for (final list in saved['lists'] as List)
+          if ((list as JsonMap)['id'] ==
+              int.parse(request.url.pathSegments.last))
+            ...list,
+        'name': (jsonDecode(request.body) as JsonMap)['name'],
+      }),
       _ => jsonResponse({
         'list_ids': (jsonDecode(request.body) as JsonMap)['list_ids'],
         'saved_at': '2026-12-01T09:00:00+09:00',
