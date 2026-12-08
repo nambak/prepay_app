@@ -64,6 +64,8 @@ class _ListNameDialogState extends State<_ListNameDialog> {
   }
 
   Future<void> _submit() async {
+    // 버튼이 막히기 전에 한 번 더 눌러도 한 번만 보낸다
+    if (_submitting) return;
     setState(() {
       _submitting = true;
       _error = null;

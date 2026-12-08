@@ -36,7 +36,15 @@ class AppDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ...children,
+              // 글자를 키우거나 키보드가 올라와 내용이 길면 내용만 스크롤하고 버튼은 보이게 둔다
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: children,
+                  ),
+                ),
+              ),
               Row(
                 spacing: 8,
                 children: [

@@ -91,6 +91,31 @@ void main() {
     expect(find.text('강남 맛집'), findsOneWidget);
   });
 
+  testWidgets('버튼이 막히기 전에 두 번 눌러도 한 번만 보내고 창만 닫는다', (tester) async {
+    final sent = <http.Request>[];
+    await _pumpLists(tester, buildSavedRepository(sent, savedServer(_saved)));
+
+    await tester.tap(find.byTooltip('강남 맛집 지우기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('지우기'));
+    await tester.tap(find.text('지우기'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('새 리스트 만들기'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '데이트');
+    await tester.pump();
+    await tester.tap(find.text('만들기'));
+    await tester.tap(find.text('만들기'));
+    await tester.pumpAndSettle();
+
+    expect(_requests(sent), [
+      'DELETE /api/saved-lists/7 ',
+      'POST /api/saved-lists {"name":"데이트"}',
+    ]);
+    expect(find.text('저장 리스트 관리'), findsOneWidget);
+  });
+
   testWidgets('저장한 가게에서 고른 리스트를 지우고 돌아오면 전체가 보인다', (tester) async {
     final router = await _pumpLists(
       tester,
@@ -171,6 +196,37 @@ void main() {
     _expectTextFits(tester);
 
     await tester.tap(find.byTooltip('강남 맛집 지우기'));
+    await tester.pumpAndSettle();
+    _expectTextFits(tester);
+  });
+
+  testWidgets('폰 화면에서 글자를 3.1배로 키우고 키보드가 올라와도 창이 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const name = '강남역근처주말브런치맛집모음집'; // 15자
+    await _pumpLists(
+      tester,
+      buildSavedRepository(
+        [],
+        savedServer(
+          savedJson([
+            defaultList,
+            {...gangnamList, 'name': name},
+          ]),
+        ),
+      ),
+    );
+    await tester.scrollUntilVisible(find.byTooltip('$name 지우기'), 200);
+
+    await tester.tap(find.byTooltip('$name 지우기'));
+    await tester.pumpAndSettle();
+    _expectTextFits(tester);
+    await tester.tap(find.text('취소'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('$name 이름 바꾸기'));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = FakeViewPadding(bottom: 336);
     await tester.pumpAndSettle();
     _expectTextFits(tester);
   });

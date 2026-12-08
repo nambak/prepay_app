@@ -398,4 +398,32 @@ void main() {
       DateTime.parse('2026-11-29T18:30:00+09:00'),
     );
   });
+
+  test('담기 응답을 기다리는 동안 리스트를 지우면, 응답이 온 뒤에 지워서 가게가 기본 리스트에 있다', () async {
+    final saving = Completer<http.Response>();
+    final server = savedServer(savedJson([defaultList, gangnamList]));
+    final repository = buildSavedRepository(
+      [],
+      (request) => request.method == 'PUT' ? saving.future : server(request),
+    );
+    await repository.load();
+
+    final save = repository.setLists(cafe, {7});
+    final delete = repository.deleteList(7);
+    // 지우기가 담기 응답보다 먼저 끝날 틈을 준다
+    await Future<void>.delayed(Duration.zero);
+    saving.complete(
+      jsonResponse({
+        'list_ids': [7],
+        'saved_at': '2026-12-01T09:00:00+09:00',
+      }),
+    );
+    await save;
+    await delete;
+
+    expect(repository.listIdsOf(cafe.id), {1});
+    expect(repository.lists.map((list) => (list.id, list.storeCount)), [
+      (1, 1),
+    ]);
+  });
 }

@@ -172,6 +172,10 @@ class SavedRepository extends ChangeNotifier {
   // 지운 리스트에만 있던 가게는 서버처럼 기본 리스트로 옮긴다(담은 시각은 그대로)
   // 다시 받지 않는다. 받는 중에 확정된 담기를 늦게 온 응답이 덮어쓰기 때문
   Future<void> deleteList(int id) async {
+    // 늦게 온 응답이나 되돌리기가 지운 리스트에 다시 넣지 않게 보내는 중인 담기가 끝난 뒤 지운다
+    while (_sending.isNotEmpty) {
+      await _sending.values.first.last?.then((_) {}, onError: (_) {});
+    }
     await _apiClient.deleteSavedList(id);
     for (final saved in _stores.values.toList()) {
       if (!saved.listIds.contains(id)) continue;
