@@ -5,10 +5,10 @@ import '../../../domain/models/saved.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/load_error.dart';
-import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/secondary_button.dart';
 import 'list_name_dialog.dart';
+import 'saved_lists_guide.dart';
 
 // 저장 리스트 관리. 리스트마다 이름 바꾸기와 지우기, 아래에 새 리스트 만들기
 class SavedListsScreen extends StatelessWidget {
@@ -128,8 +128,7 @@ class SavedListsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              _HowToSave(),
-              _Notes(),
+              SavedListsGuide(),
             ],
           );
         },
@@ -269,171 +268,25 @@ class _DeleteDialogState extends State<_DeleteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: !_deleting,
-      child: Dialog(
-        backgroundColor: AppColors.surface,
-        insetPadding: EdgeInsets.symmetric(horizontal: 40),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.cardLg),
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 28, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                "'${widget.list.name}' 리스트를\n지울까요?",
-                style: AppText.section.copyWith(height: 1.45),
-              ),
-              SizedBox(height: 8),
-              Text(
-                '이 리스트에만 담긴 가게는 기본 리스트에 남아요.',
-                style: AppText.label.copyWith(
-                  color: AppColors.textSecondary,
-                  height: 1.55,
-                ),
-              ),
-              SizedBox(height: 16),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      label: '취소',
-                      // 지우는 동안은 PopScope가 막는다
-                      onPressed: () => Navigator.maybePop(context),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: PrimaryButton(
-                      label: '지우기',
-                      loading: _deleting,
-                      onPressed: _delete,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// 리스트에 가게를 담는 방법
-class _HowToSave extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 24),
-      child: AppCard(
-        radius: AppRadius.card,
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Text('리스트에 가게를 담으려면', style: AppText.inputBold),
-            _Step('1', '가게의 저장 버튼을 길게 눌러요', '가게찾기, 가게 상세, 저장한 가게 어디서든 돼요'),
-            _Step('2', '담을 리스트를 골라요', '한 가게를 여러 리스트에 담을 수 있어요'),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Step extends StatelessWidget {
-  const new(this.number, this.title, this.description);
-
-  final String number;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 12,
+    return AppDialog(
+      busy: _deleting,
+      action: '지우기',
+      onAction: _delete,
       children: [
-        // 순서는 줄 순서로 알 수 있어서 읽지 않는다
-        ExcludeSemantics(
-          child: Container(
-            constraints: BoxConstraints(minWidth: 32, minHeight: 32),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.bgField,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              number,
-              style: AppText.label.copyWith(fontWeight: FontWeight.w700),
-            ),
+        Text(
+          "'${widget.list.name}' 리스트를\n지울까요?",
+          style: AppText.section.copyWith(height: 1.45),
+        ),
+        SizedBox(height: 8),
+        Text(
+          '이 리스트에만 담긴 가게는 기본 리스트에 남아요.',
+          style: AppText.label.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.55,
           ),
         ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(title, style: AppText.bodyMedium),
-              Text(
-                description,
-                style: AppText.secondary.copyWith(color: AppColors.textMuted),
-              ),
-            ],
-          ),
-        ),
+        SizedBox(height: 16),
       ],
-    );
-  }
-}
-
-// 알아두면 좋아요
-class _Notes extends StatelessWidget {
-  const new();
-
-  static const _notes = [
-    '기본 리스트는 이름만 바꿀 수 있고 지울 수 없어요.',
-    '리스트를 지우면 그 리스트에만 담긴 가게는 기본 리스트에 남아요.',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final noteStyle = AppText.secondary.copyWith(
-      color: AppColors.textMuted,
-      height: 1.5,
-    );
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpace.gutter, 20, AppSpace.gutter, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Text(
-            '알아두면 좋아요',
-            style: AppText.secondary.copyWith(
-              fontWeight: FontWeight.w500,
-              color: AppColors.textMuted,
-            ),
-          ),
-          for (final note in _notes)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text('•', style: noteStyle),
-                Expanded(child: Text(note, style: noteStyle)),
-              ],
-            ),
-        ],
-      ),
     );
   }
 }
