@@ -22,8 +22,10 @@ class StoreRow extends StatelessWidget {
         Expanded(
           child: InkWell(
             onTap: onTap,
-            child: SizedBox(
-              height: 104,
+            // 글자를 키우면 줄도 높아진다
+            child: Container(
+              constraints: BoxConstraints(minHeight: 104),
+              padding: EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 spacing: 14,
                 children: [

@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/services/api_client.dart';
 import '../../core/tokens.dart';
-import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/secondary_button.dart';
+import '../../core/widgets/app_dialog.dart';
 
 // 리스트 이름 창. 새 리스트 만들기와 이름 바꾸기가 같이 쓴다. submit이 끝나면 true를 불러온다
 Future<bool> showListNameDialog(
@@ -57,7 +56,16 @@ class _ListNameDialogState extends State<_ListNameDialog> {
     super.dispose();
   }
 
+  // 빈 이름은 보낼 수 없다. 글자 하나에 기호를 끝없이 붙인 이름은 15자 안이어도
+  // 서버 제한(255자)을 넘어서 막는다
+  bool get _canSubmit {
+    final name = _name.text.trim();
+    return name.isNotEmpty && name.runes.length <= 255;
+  }
+
   Future<void> _submit() async {
+    // 버튼이 막히기 전에 한 번 더 눌러도 한 번만 보낸다
+    if (_submitting) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -88,68 +96,34 @@ class _ListNameDialogState extends State<_ListNameDialog> {
       borderSide: BorderSide(color: AppColors.danger, width: 1.5),
     );
 
-    return PopScope(
-      canPop: !_submitting,
-      child: Dialog(
-        backgroundColor: AppColors.surface,
-        insetPadding: EdgeInsets.symmetric(horizontal: 40),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.cardLg),
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 28, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              Text(widget.title, style: AppText.section),
-              TextField(
-                controller: _name,
-                autofocus: true,
-                maxLength: widget.maxLength,
-                // 고치면 앞 오류를 지우고, 만들기 버튼을 다시 그린다
-                onChanged: (_) => setState(() => _error = null),
-                decoration: InputDecoration(
-                  hintText: '리스트 이름',
-                  errorText: _error,
-                  counterStyle: AppText.secondary.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  enabledBorder: border,
-                  focusedBorder: border,
-                  errorBorder: errorBorder,
-                  focusedErrorBorder: errorBorder,
-                ),
-              ),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      label: '취소',
-                      // 보내는 동안은 PopScope가 막는다
-                      onPressed: () => Navigator.maybePop(context, false),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: PrimaryButton(
-                      label: widget.action,
-                      loading: _submitting,
-                      onPressed: _name.text.trim().isEmpty ? null : _submit,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+    return AppDialog(
+      busy: _submitting,
+      action: widget.action,
+      onAction: _canSubmit ? _submit : null,
+      children: [
+        Text(widget.title, style: AppText.section),
+        SizedBox(height: 16),
+        TextField(
+          controller: _name,
+          autofocus: true,
+          maxLength: widget.maxLength,
+          // 고치면 앞 오류를 지우고, 만들기 버튼을 다시 그린다
+          onChanged: (_) => setState(() => _error = null),
+          decoration: InputDecoration(
+            hintText: '리스트 이름',
+            errorText: _error,
+            counterStyle: AppText.secondary.copyWith(
+              color: AppColors.textMuted,
+            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            enabledBorder: border,
+            focusedBorder: border,
+            errorBorder: errorBorder,
+            focusedErrorBorder: errorBorder,
           ),
         ),
-      ),
+        SizedBox(height: 16),
+      ],
     );
   }
 }

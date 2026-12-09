@@ -7,6 +7,7 @@ import '../../core/icons.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_tab_bar.dart';
+import '../../core/widgets/tab_header.dart';
 
 class MyScreen extends StatelessWidget {
   const new({super.key});
@@ -22,23 +23,12 @@ class MyScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.only(bottom: 24),
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpace.gutter, 8, 8, 0),
-              child: SizedBox(
-                height: AppSize.appBar,
-                child: Row(
-                  children: [
-                    Expanded(child: Text('내 정보', style: AppText.title)),
-                    IconButton(
-                      onPressed: openSettings,
-                      tooltip: '환경설정',
-                      icon: SvgIcon(
-                        AppIcons.settings,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
+            TabHeader(
+              '내 정보',
+              action: IconButton(
+                onPressed: openSettings,
+                tooltip: '환경설정',
+                icon: SvgIcon(AppIcons.settings, color: AppColors.textPrimary),
               ),
             ),
             _GroupTitle('나의 포인트'),
