@@ -37,6 +37,10 @@ it('토큰이 없으면 지갑을 볼 수 없다', function () {
     $this->getJson('/api/wallet')->assertUnauthorized();
 });
 
+it('토큰 앞의 id가 bigint보다 크면 500이 아니라 401을 돌려준다', function () {
+    $this->withToken('99999999999999999999|x')->getJson('/api/wallet')->assertUnauthorized();
+});
+
 it('받은 토큰으로 지갑을 보고, 로그아웃하면 그 토큰은 더이상 사용할 수 없다', function () {
     $token = $this->postJson('/api/login', $this->credentials)->json('token');
 

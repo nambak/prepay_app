@@ -61,3 +61,16 @@ it('가게 목록과 상세는 로그인해야 볼 수 있다', function () {
     $this->getJson('/api/stores')->assertUnauthorized();
     $this->getJson("/api/stores/{$store->id}")->assertUnauthorized();
 });
+
+it('숫자가 아닌 가게 id는 404를 돌려준다', function (string $method, string $uri) {
+    Sanctum::actingAs(User::factory()->create());
+
+    $this->json($method, $uri)->assertNotFound();
+})->with([
+    '가게 보기' => ['GET', '/api/stores/abc'],
+    '충전' => ['POST', '/api/stores/abc/charges'],
+    '쓰기' => ['POST', '/api/stores/abc/uses'],
+    '저장' => ['PUT', '/api/stores/abc/saved'],
+    '소수점' => ['GET', '/api/stores/1.5'],
+    '19자리 숫자' => ['GET', '/api/stores/9999999999999999999'],
+]);

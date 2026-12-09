@@ -152,3 +152,11 @@ it('로그인하지 않으면 401을 돌려준다', function (string $method, st
     '리스트 이름 바꾸기' => ['PATCH', '/api/saved-lists/1'],
     '리스트 지우기' => ['DELETE', '/api/saved-lists/1'],
 ]);
+
+it('숫자가 아닌 리스트 id는 404를 돌려준다', function (string $method, string $uri) {
+    $this->json($method, $uri)->assertNotFound();
+})->with([
+    '이름 바꾸기' => ['PATCH', '/api/saved-lists/abc'],
+    '지우기' => ['DELETE', '/api/saved-lists/abc'],
+    '20자리 숫자' => ['DELETE', '/api/saved-lists/99999999999999999999'],
+]);
