@@ -116,7 +116,7 @@ users (회원 = 사람 한 명)                  social_accounts (로그인 방�
 | 100만 명, 이메일 정확히 일치 | 약 0.0003초 |
 
 - **느려지는 원인은 조인이 아니라 `LIKE '%검색어%'`예요.** 인덱스를 못 쓰고 회원 전체를 훑어요. `social_accounts` 조인은 `unique(user_id, provider)` 인덱스로 바로 찾아가요.
-- **대비 순서**: ① 휴대폰·회원번호·이메일은 정확히 일치로 찾고, 이름만 부분 검색으로 둬요(`searchable(isIndividual: true)`). ② MySQL `FULLTEXT`(ngram). ③ Laravel Scout + Meilisearch.
+- **대비 순서**: ① 휴대폰·회원번호·이메일은 정확히 일치로 찾고, 이름만 부분 검색으로 둬요(`searchable(isIndividual: true)`). ② PostgreSQL `pg_trgm` GIN 인덱스. ③ Laravel Scout + Meilisearch.
 - **휴대폰 번호 검색은 처음부터 정확히 일치 + 인덱스**로 만들어요.
 
 ## 8. 정한 정책 (2026-11-02)
@@ -137,7 +137,7 @@ users (회원 = 사람 한 명)                  social_accounts (로그인 방�
 | 본인인증 업체 | 충전 결제 업체(PG)와 함께 정해요. 포트원 같은 결제 중개 서비스는 본인인증도 같이 붙일 수 있어요. [업체명] |
 | 개발자 계정 | 아직 없어요. Apple Developer Program, Google Play Console, Google Cloud OAuth 클라이언트(iOS·Android·서버용), 카카오 디벨로퍼스 |
 | 앱 ID | 개발자 계정을 만들 때 정해요. 지금 iOS `com.unwanted.prepayApp`, Android `com.unwanted.prepay_app`. 스토어 등록 뒤에는 못 바꾸니 iOS·Android를 같은 값으로 맞추길 권해요 |
-| 이메일 같음 규칙 | 지금 SQLite는 글자가 정확히 같아야 회원을 찾아요. `Hana@example.com`으로는 `hana@example.com` 회원이 로그인하지 못해요. 시도 제한은 소문자로 맞춰 세요. 회원가입을 만들거나 MySQL로 옮길 때 저장·조회·시도 제한에 같은 규칙(예: 소문자로 맞추기)을 써요. MySQL 기본 정렬(`utf8mb4_unicode_ci`)은 `háná`와 `hana`를 같게 봐서, 규칙이 다르면 시도 제한을 피할 수 있어요 |
+| 이메일 같음 규칙 | 지금 PostgreSQL은 글자가 정확히 같아야 회원을 찾아요. `Hana@example.com`으로는 `hana@example.com` 회원이 로그인하지 못해요. 시도 제한은 소문자로 맞춰 세요. 회원가입을 만들 때 저장·조회·시도 제한에 같은 규칙(예: 소문자로 맞추기)을 써요 |
 | 앱 이름 | 스토어 등록 전에 상표를 확인하고 정해요. 지금 앱 안 `PrePay`(`customer_app/lib/ui/core/app_name.dart`), iOS 홈 화면 `Prepay App`(Info.plist), Android 홈 화면 `prepay_app`(AndroidManifest.xml) |
 | 웹 탈퇴 안내의 값 | `/account/delete`의 [고객센터 이메일]과 결제 기록 보관 기간(지금은 '관련 법에 따라 지정된 기간'. Google Play는 보관 기간을 적으라고 해요). 앱 이름과 운영사명은 서버 설정 `APP_NAME`, `COMPANY_NAME`에서 가져오고, 처리 기간은 1일이에요. 메일로 요청한 사람이 본인인지 확인하는 방법(예: 가입 이메일에서 보낸 메일만 받기)도 함께 정해요 |
 | 탈퇴한 사람의 연계정보(CI) | 본인인증을 붙일 때 정해요. 탈퇴하면 바로 비우면 같은 사람이 곧바로 다시 가입할 수 있어요. 남겨 두면 CI가 unique라서 다시 가입하려 할 때 막혀요. 남긴다면 [N]일 |
