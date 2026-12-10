@@ -40,6 +40,18 @@ it('관리자는 회원 목록을 볼 수 있다', function () {
         ->assertSee('가입일');
 });
 
+it('관리자 회원 검색은 대소문자를 가리지 않는다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+
+    $hana = User::factory()->create(['name' => '하나', 'email' => 'hana@example.com']);
+    $minsu = User::factory()->create(['name' => '민수', 'email' => 'minsu@example.com']);
+
+    Livewire::test(ManageUsers::class)
+        ->searchTable('HANA')
+        ->assertCanSeeTableRecords([$hana])
+        ->assertCanNotSeeTableRecords([$minsu]);
+});
+
 it('관리자는 가게를 추가할 수 있다', function () {
     $this->actingAs(createAdminAccount(), 'admin');
 

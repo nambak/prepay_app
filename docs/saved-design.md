@@ -106,7 +106,7 @@ saved_lists (저장 리스트)                  saved_list_store (리스트에 �
 | 상황 | 응답 | 문구(`errors`의 키) |
 |---|---|---|
 | 로그인하지 않음 | 401 | |
-| 없는 리스트, 남의 리스트(`PATCH`·`DELETE`) | 404 | |
+| 없는 리스트, 남의 리스트(`PATCH`·`DELETE`), 숫자가 아닌 id(`/api/saved-lists/abc`) | 404 | |
 | 이름이 비었거나 공백만 있음 | 422 | '리스트 이름 항목을 입력해 주세요.' (`name`) |
 | 이름이 16자 이상 | 422 | '리스트 이름 항목은 15자까지 입력할 수 있어요.' (`name`) |
 | 이름이 코드포인트로 256자 이상 | 422 | '리스트 이름 항목은 255자까지 입력할 수 있어요.' (`name`) |
@@ -132,4 +132,4 @@ saved_lists (저장 리스트)                  saved_list_store (리스트에 �
 | 항목 | 내용 |
 |---|---|
 | `PUT`의 422 문구 | `present`·`array`·`integer`·`distinct`·`exists` 규칙의 한국어 문구가 `lang/ko/validation.php`에 없어서 영어로 나가요. 충전 API도 같은 상태라, 검증 문구를 한 번에 옮길 때 같이 해요 |
-| DB를 PostgreSQL로 바꿀 때 | 외래 키 인덱스와 저장한 가게 조회 쿼리를 다시 봐요([#36](https://github.com/nambak/prepay_app/issues/36)). 숫자가 아닌 id(`/api/saved-lists/abc`)가 SQLite에서는 404지만 PostgreSQL에서는 오류가 날 수 있어서 그때 함께 봐요 |
+| 외래 키 인덱스와 조회 쿼리 | 데이터가 쌓이면 PostgreSQL 실행 계획으로 외래 키 인덱스와 저장한 가게 조회 쿼리를 다시 봐요 |
