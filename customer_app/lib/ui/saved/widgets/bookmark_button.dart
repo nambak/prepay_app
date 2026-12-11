@@ -22,6 +22,8 @@ class BookmarkButton extends StatelessWidget {
   Future<void> _onTap(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!await _loaded(messenger)) return;
+    // 보내는 중에 다시 누르면 조용히 무시한다. 북마크가 그대로라 다시 누르면 된다
+    if (savedRepository.isSending(store.id)) return;
 
     final before = savedRepository.listIdsOf(store.id);
     if (before.isEmpty) {
@@ -65,23 +67,36 @@ class BookmarkButton extends StatelessWidget {
       savedRepository: savedRepository,
       store: store,
     );
-    if (listIds == null) return;
+    if (listIds == null || _toastIfSending(messenger)) return;
     if (listIds.isEmpty && before.isNotEmpty) {
       _toastCanceled(messenger, before);
     }
     await _setLists(messenger, listIds);
   }
 
-  // 되돌리기는 빼기 전 리스트로 다시 담는다
   void _toastCanceled(ScaffoldMessengerState messenger, Set<int> before) =>
-      _toast(
-        messenger,
-        '저장을 취소했어요',
-        SnackBarAction(
-          label: '되돌리기',
-          onPressed: () => _setLists(messenger, before),
-        ),
+      _toast(messenger, '저장을 취소했어요', _undo(messenger, before));
+
+  // 되돌리기는 빼기 전 리스트로 다시 담는다. 보내는 중이면 기다리라는 토스트에 같은 버튼을 단다
+  SnackBarAction _undo(ScaffoldMessengerState messenger, Set<int> before) =>
+      SnackBarAction(
+        label: '되돌리기',
+        onPressed: () {
+          if (!_toastIfSending(messenger, _undo(messenger, before))) {
+            _setLists(messenger, before);
+          }
+        },
       );
+
+  // [되돌리기]와 '완료'는 누르면 닫혀서, 조용히 무시하면 된 줄 안다. 보내는 중이면 알리고 true
+  bool _toastIfSending(
+    ScaffoldMessengerState messenger, [
+    SnackBarAction? action,
+  ]) {
+    if (!savedRepository.isSending(store.id)) return false;
+    _toast(messenger, '아직 저장하는 중이에요. 잠시 뒤에 다시 해 주세요.', action);
+    return true;
+  }
 
   // 실패하면 저장소가 화면을 되돌려 두니, 여기서는 알리기만 한다
   Future<void> _setLists(
