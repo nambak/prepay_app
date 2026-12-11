@@ -35,7 +35,7 @@ it('가게 상세는 충전 상품을 포인트가 작은 순으로 주고, 할�
         'address' => '서울시 행복구 행복로 123 1층',
         'phone' => '02-1234-5678',
     ]);
-    $cafe->chargeProducts()->createMany([
+    [$large, $small] = $cafe->chargeProducts()->createMany([
         ['amount' => 100000, 'price_won' => 80000],
         ['amount' => 30000, 'price_won' => 27100],  // 9.66%
     ]);
@@ -43,16 +43,17 @@ it('가게 상세는 충전 상품을 포인트가 작은 순으로 주고, 할�
 
     $this->getJson("/api/stores/{$cafe->id}")
         ->assertOk()
-        ->assertJson([
+        ->assertExactJson([
             'id' => $cafe->id,
             'name' => '하루카페 강남점',
             'kind' => 'cafe',
             'address' => '서울시 행복구 행복로 123 1층',
             'phone' => '02-1234-5678',
-        ])
-        ->assertJsonPath('charge_products.*.amount', [30000, 100000])
-        ->assertJsonPath('charge_products.*.price_won', [27100, 80000])
-        ->assertJsonPath('charge_products.*.discount_rate', [9, 20]);
+            'charge_products' => [
+                ['id' => $small->id, 'amount' => 30000, 'price_won' => 27100, 'discount_rate' => 9],
+                ['id' => $large->id, 'amount' => 100000, 'price_won' => 80000, 'discount_rate' => 20],
+            ],
+        ]);
 });
 
 it('가게 목록과 상세는 로그인해야 볼 수 있다', function () {
