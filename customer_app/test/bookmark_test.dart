@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -140,6 +141,71 @@ void main() {
       expect(tester.getSemantics(cafeBookmark), _pressed(false));
       expect(find.text('저장하지 못했어요. 다시 해 주세요.'), findsOneWidget);
       expect(find.text('기본 리스트에 저장했어요'), findsNothing);
+    });
+
+    testWidgets('보내는 중에 북마크를 다시 누르면 보내지 않고 토스트도 그대로다', (tester) async {
+      final sent = <http.Request>[];
+      final saving = Completer<http.Response>();
+      final server = savedServer(savedJson([defaultList, gangnamList]));
+      final savedRepository = buildSavedRepository(
+        sent,
+        (request) => request.method == 'PUT' ? saving.future : server(request),
+      );
+      await _pumpShop(tester, savedRepository);
+
+      await tester.tap(cafeBookmark);
+      await tester.pumpAndSettle();
+      await tester.tap(cafeBookmark);
+      await tester.pumpAndSettle();
+
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
+      expect(find.text('기본 리스트에 저장했어요'), findsOneWidget);
+      expect(find.text('저장을 취소했어요'), findsNothing);
+      expect(sent.where((request) => request.method == 'PUT'), hasLength(1));
+
+      saving.complete(
+        jsonResponse({
+          'list_ids': [1],
+          'saved_at': '2026-12-01T09:00:00+09:00',
+        }),
+      );
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('보내는 중에 되돌리기를 누르면 보내지 않고, 응답이 온 뒤 다시 되돌릴 수 있다', (tester) async {
+      final sent = <http.Request>[];
+      final saving = Completer<http.Response>();
+      final server = savedServer(
+        savedJson([defaultList, gangnamList], [cafeJson]),
+      );
+      final savedRepository = buildSavedRepository(
+        sent,
+        // 첫 담기(저장 취소)의 응답만 붙잡아 둔다
+        (request) => request.method == 'PUT' && !saving.isCompleted
+            ? saving.future
+            : server(request),
+      );
+      await _pumpShop(tester, savedRepository);
+
+      await tester.tap(cafeBookmark);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('아직 저장하는 중이에요. 잠시 뒤에 다시 해 주세요.'), findsOneWidget);
+      expect(tester.getSemantics(cafeBookmark), _pressed(false));
+      expect(sent.where((request) => request.method == 'PUT'), hasLength(1));
+
+      // 응답이 온 뒤에는 그 토스트의 되돌리기로 원래 리스트에 다시 담는다
+      saving.complete(jsonResponse({'list_ids': [], 'saved_at': null}));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
+      expect(jsonDecode(sent.last.body), {
+        'list_ids': [1, 7],
+      });
     });
 
     testWidgets('저장 상태를 받지 못하면 북마크가 흐리고, 누르면 다시 받는다', (tester) async {
@@ -311,6 +377,40 @@ void main() {
       expect(jsonDecode(sent.last.body), {
         'list_ids': [1, 7],
       });
+    });
+
+    testWidgets('보내는 중에 시트에서 완료를 누르면 보내지 않고 아직 저장하는 중이라고 알려 준다', (
+      tester,
+    ) async {
+      final sent = <http.Request>[];
+      final saving = Completer<http.Response>();
+      final server = savedServer(savedJson([defaultList, gangnamList]));
+      final savedRepository = buildSavedRepository(
+        sent,
+        (request) => request.method == 'PUT' ? saving.future : server(request),
+      );
+      await _pumpShop(tester, savedRepository);
+
+      // 저장 응답을 기다리는 동안에도 시트는 열린다
+      await tester.tap(cafeBookmark);
+      await tester.pumpAndSettle();
+      await _openSheet(tester);
+      await tester.tap(find.text('기본 리스트'));
+      await tester.tap(find.text('완료'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('담을 리스트'), findsNothing);
+      expect(find.text('아직 저장하는 중이에요. 잠시 뒤에 다시 해 주세요.'), findsOneWidget);
+      expect(tester.getSemantics(cafeBookmark), _pressed(true));
+      expect(sent.where((request) => request.method == 'PUT'), hasLength(1));
+
+      saving.complete(
+        jsonResponse({
+          'list_ids': [1],
+          'saved_at': '2026-12-01T09:00:00+09:00',
+        }),
+      );
+      await tester.pumpAndSettle();
     });
 
     testWidgets('저장 상태를 받기 전에 길게 누르면 시트 대신 먼저 받아 본다', (tester) async {

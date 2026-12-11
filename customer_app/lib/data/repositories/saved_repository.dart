@@ -28,8 +28,8 @@ class SavedRepository extends ChangeNotifier {
   // 로그아웃할 때마다 늘린다. 로그아웃 전에 보낸 요청의 응답을 버린다
   int _session = 0;
 
-  // 담기 요청을 보내는 중인 가게
-  final _sending = <int, _Sending>{};
+  // 담기 요청을 보내는 중인 가게와 그 요청. 한 가게에는 한 번에 하나만 보낸다
+  final _sending = <int, Future<JsonMap>>{};
 
   // 받은 적이 있는지. limits는 받은 뒤에만 있다
   bool get loaded => _limits != null;
@@ -54,6 +54,9 @@ class SavedRepository extends ChangeNotifier {
       _lists.where((list) => list.isDefault).firstOrNull;
 
   bool isSaved(int storeId) => _stores.containsKey(storeId);
+
+  // 보내는 중이면 그 가게는 다시 담지 않는다
+  bool isSending(int storeId) => _sending.containsKey(storeId);
 
   Set<int> listIdsOf(int storeId) => _stores[storeId]?.listIds ?? const {};
 
@@ -91,11 +94,15 @@ class SavedRepository extends ChangeNotifier {
     return !_failed;
   }
 
-  // 가게를 담을 리스트를 통째로 정한다. 빈 집합이면 저장 취소
-  // 화면이 바로 바뀌게 상태를 먼저 바꾸고 보낸다. 실패하면 서버에 있는 상태로 되돌리고 예외를 던진다
+  // 가게를 담을 리스트를 통째로 정한다. 빈 집합이면 저장 취소. 그 가게를 보내는 중이면 아무것도 하지 않는다
+  // 화면이 바로 바뀌게 상태를 먼저 바꾸고 보낸다. 실패하면 보내기 전 상태로 되돌리고 예외를 던진다
   Future<void> setLists(StoreSummary store, Set<int> listIds) async {
     final id = store.id;
-    final sending = _sending[id] ??= _Sending(_stores[id]);
+    if (isSending(id)) return;
+
+    final session = _session;
+    // 한 가게에는 요청이 하나뿐이라, 보내기 전 상태가 곧 서버에 있는 상태다
+    final before = _stores[id];
     _replace(
       id,
       listIds.isEmpty
@@ -103,52 +110,35 @@ class SavedRepository extends ChangeNotifier {
           : SavedStore(
               store: store,
               listIds: listIds,
-              savedAt: _stores[id]?.savedAt ?? DateTime.now(),
+              savedAt: before?.savedAt ?? DateTime.now(),
             ),
     );
-
-    // 같은 가게는 앞 요청이 끝난 뒤 보내서, 마지막으로 누른 상태가 서버에 남게 한다
-    final request = _sendAfter(sending.last, id, listIds);
-    sending.last = request;
-
-    // 뒤에 누른 요청이 있거나 그사이 로그아웃했으면, 화면은 그대로 두고 결과도 알리지 않는다
-    bool isLast() => _sending[id]?.last == request;
+    final request = _apiClient.putSaved(id, listIds.toList()..sort());
+    _sending[id] = request;
 
     try {
       final json = await request;
+      // 그사이 로그아웃했으면 앞 회원의 응답이라 버린다
+      if (session != _session) return;
       final savedIds = _listIdsFromJson(json);
-      sending.confirmed = savedIds.isEmpty
-          ? null
-          : SavedStore(
-              store: store,
-              listIds: savedIds,
-              savedAt: DateTime.parse(json['saved_at'] as String),
-            );
+      _replace(
+        id,
+        savedIds.isEmpty
+            ? null
+            : SavedStore(
+                store: store,
+                listIds: savedIds,
+                savedAt: DateTime.parse(json['saved_at'] as String),
+              ),
+      );
     } catch (_) {
-      if (isLast()) rethrow;
+      if (session != _session) return;
+      _replace(id, before);
+      rethrow;
     } finally {
-      // 마지막 요청이면 서버에 반영된 상태로 맞춘다. 실패했으면 confirmed가 그대로라서 되돌아간다
-      if (isLast()) {
-        _sending.remove(id);
-        _replace(id, sending.confirmed);
-      }
+      // 로그아웃했으면 _clear가 이미 비웠다. 다음 회원이 같은 가게를 보내는 중일 수 있어 빼지 않는다
+      if (session == _session) _sending.remove(id);
     }
-  }
-
-  Future<JsonMap> _sendAfter(
-    Future<JsonMap>? previous,
-    int storeId,
-    Set<int> listIds,
-  ) async {
-    final session = _session;
-    try {
-      await previous;
-    } catch (_) {
-      // 앞 요청의 실패는 요청한 쪽이 처리한다
-    }
-    // 기다리는 사이 로그아웃했으면 보내지 않는다. 다음 회원의 토큰으로 나가면 그 회원의 저장이 바뀐다
-    if (session != _session) throw StateError('로그아웃해서 보내지 않는 담기 요청');
-    return _apiClient.putSaved(storeId, listIds.toList()..sort());
   }
 
   // 서버가 만든 뒤에 목록 끝에 추가한다
@@ -174,9 +164,10 @@ class SavedRepository extends ChangeNotifier {
   Future<void> deleteList(int id) async {
     // 늦게 온 응답이나 되돌리기가 지운 리스트에 다시 넣지 않게 보내는 중인 담기가 끝난 뒤 지운다
     // 지우는 동안에는 확인 창이 화면을 막아서 새 담기가 시작되지 않는다
-    while (_sending.isNotEmpty) {
-      await _sending.values.first.last?.then((_) {}, onError: (_) {});
-    }
+    await Future.wait([
+      for (final request in _sending.values)
+        request.then((_) {}, onError: (_) {}),
+    ]);
     await _apiClient.deleteSavedList(id);
     for (final saved in _stores.values.toList()) {
       if (!saved.listIds.contains(id)) continue;
@@ -231,17 +222,6 @@ class SavedRepository extends ChangeNotifier {
     _sending.clear();
     notifyListeners();
   }
-}
-
-// 가게 하나에 보내는 담기 요청들
-class _Sending {
-  new(this.confirmed);
-
-  // 서버에 마지막으로 반영된 저장 상태. 마지막 요청이 실패하면 이것으로 되돌린다
-  SavedStore? confirmed;
-
-  // 마지막으로 보낸 요청. 다음 요청은 이것이 끝난 뒤에 보낸다
-  Future<JsonMap>? last;
 }
 
 // 서버 JSON(snake_case)을 앱 모델로 바꾼다
