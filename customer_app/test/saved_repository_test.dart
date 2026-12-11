@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,75 +72,42 @@ void main() {
     await expectLater(saving, throwsA(isA<ApiException>()));
     expect(repository.isSaved(3), isFalse);
     expect(repository.lists.first.storeCount, 0);
+
+    // 실패한 뒤에는 다시 담을 수 있다
+    expect(repository.isSending(3), isFalse);
   });
 
-  test('빠르게 여러 번 누르면 마지막 상태가 서버에 남는다', () async {
+  test('보내는 중에 같은 가게를 다시 담으면 요청을 보내지 않는다', () async {
     final sent = <http.Request>[];
-    var sending = 0;
-    var mostAtOnce = 0;
-    final repository = buildSavedRepository(sent, (request) async {
-      if (request.method == 'GET') {
-        return jsonResponse(savedJson([defaultList, gangnamList]));
-      }
-      sending++;
-      mostAtOnce = max(mostAtOnce, sending);
-      await Future<void>.delayed(Duration(milliseconds: 10));
-      sending--;
-
-      final listIds = jsonDecode(request.body)['list_ids'] as List;
-      return jsonResponse({
-        'list_ids': listIds,
-        'saved_at': listIds.isEmpty ? null : '2026-12-01T09:00:00+09:00',
-      });
-    });
+    final saving = Completer<http.Response>();
+    final server = savedServer(savedJson([defaultList, gangnamList]));
+    final repository = buildSavedRepository(
+      sent,
+      (request) => request.method == 'PUT' ? saving.future : server(request),
+    );
     await repository.load();
 
-    // 저장 → 취소 → 저장을 응답을 기다리지 않고 연달아 누른다
-    await Future.wait([
-      repository.setLists(cafe, {1}),
-      repository.setLists(cafe, {}),
-      repository.setLists(cafe, {1}),
-    ]);
+    final save = repository.setLists(cafe, {1});
+    expect(repository.isSending(cafe.id), isTrue);
+    // 응답 전에 취소를 누른다
+    await repository.setLists(cafe, {});
+    expect(repository.isSaved(cafe.id), isTrue);
+
+    saving.complete(
+      jsonResponse({
+        'list_ids': [1],
+        'saved_at': '2026-12-01T09:00:00+09:00',
+      }),
+    );
+    await save;
 
     expect(
-      sent
-          .where((request) => request.method == 'PUT')
-          .map((request) => '${request.url.path} ${request.body}'),
-      [
-        '/api/stores/3/saved {"list_ids":[1]}',
-        '/api/stores/3/saved {"list_ids":[]}',
-        '/api/stores/3/saved {"list_ids":[1]}',
-      ],
+      sent.where((request) => request.method == 'PUT').map((r) => r.body),
+      ['{"list_ids":[1]}'],
     );
-    // 앞 요청이 끝난 뒤에 다음 요청을 보냈다
-    expect(mostAtOnce, 1);
-    expect(repository.isSaved(3), isTrue);
+    expect(repository.isSending(cafe.id), isFalse);
+    expect(repository.isSaved(cafe.id), isTrue);
     expect(repository.lists.first.storeCount, 1);
-  });
-
-  test('앞 요청이 실패해도 뒤에 누른 요청이 성공하면 조용히 그 상태로 남는다', () async {
-    var puts = 0;
-    final repository = buildSavedRepository([], (request) async {
-      if (request.method == 'GET') {
-        return jsonResponse(savedJson([defaultList, gangnamList]));
-      }
-      // 첫 담기 요청만 실패한다
-      if (++puts == 1) return jsonResponse({}, 500);
-      return jsonResponse({
-        'list_ids': [7],
-        'saved_at': '2026-12-01T09:00:00+09:00',
-      });
-    });
-    await repository.load();
-
-    final first = repository.setLists(cafe, {1});
-    final second = repository.setLists(cafe, {7});
-
-    // 밀린 요청은 실패해도 예외를 던지지 않는다
-    await first;
-    await second;
-    expect(repository.listIdsOf(3), {7});
-    expect(repository.lists.map((list) => list.storeCount), [0, 1]);
   });
 
   test('새로 담은 가게는 서버가 준 시각으로 맨 앞에 온다', () async {
@@ -244,18 +210,17 @@ void main() {
     expect(await repository.load(), isTrue);
   });
 
-  test('로그아웃 전에 밀려 있던 담기 요청은 다음 회원의 토큰으로 보내지 않는다', () async {
-    final saving = Completer<http.Response>();
-    final puts = <String>[];
-    final apiClient = mockApiClient((request) {
-      if (request.method == 'PUT') puts.add(request.body);
-      return switch (request.url.path) {
+  test('로그아웃 전에 보낸 담기의 응답은 다음 회원이 보내는 중인 담기를 바꾸지 않는다', () async {
+    final responses = [Completer<http.Response>(), Completer<http.Response>()];
+    var puts = 0;
+    final apiClient = mockApiClient(
+      (request) => switch (request.url.path) {
         '/api/login' => Future.value(jsonResponse({'token': '1|a'})),
         '/api/logout' => Future.value(http.Response('', 204)),
         '/api/saved' => Future.value(jsonResponse(savedJson([defaultList]))),
-        _ => saving.future,
-      };
-    });
+        _ => responses[puts++].future,
+      },
+    );
     final authRepository = AuthRepository(apiClient: apiClient);
     final repository = SavedRepository(
       apiClient: apiClient,
@@ -264,11 +229,50 @@ void main() {
     await login(authRepository);
     await repository.load();
 
-    // 저장 응답을 기다리는 동안 취소를 누르고, 다른 회원으로 바꾼다
-    final save = repository.setLists(cafe, {1});
-    final cancel = repository.setLists(cafe, {});
+    // 앞 회원이 담는 중에 다른 회원으로 바꾸고, 같은 가게를 담는다
+    final before = repository.setLists(cafe, {1});
     await authRepository.logout();
     await login(authRepository, 'b@email.com');
+    await repository.load();
+    final after = repository.setLists(cafe, {1});
+
+    // 앞 회원의 실패는 버려서 예외도 없고, 다음 회원의 담기도 되돌리지 않는다
+    responses[0].complete(jsonResponse({}, 500));
+    await before;
+    expect(repository.isSending(cafe.id), isTrue);
+    expect(repository.isSaved(cafe.id), isTrue);
+
+    responses[1].complete(
+      jsonResponse({
+        'list_ids': [1],
+        'saved_at': '2026-12-01T09:00:00+09:00',
+      }),
+    );
+    await after;
+    expect(repository.isSending(cafe.id), isFalse);
+    expect(repository.isSaved(cafe.id), isTrue);
+  });
+
+  test('로그아웃 전에 보낸 담기가 성공해도 비운 상태에 넣지 않는다', () async {
+    final saving = Completer<http.Response>();
+    final apiClient = mockApiClient(
+      (request) => switch (request.url.path) {
+        '/api/login' => Future.value(jsonResponse({'token': '1|a'})),
+        '/api/logout' => Future.value(http.Response('', 204)),
+        '/api/saved' => Future.value(jsonResponse(savedJson([defaultList]))),
+        _ => saving.future,
+      },
+    );
+    final authRepository = AuthRepository(apiClient: apiClient);
+    final repository = SavedRepository(
+      apiClient: apiClient,
+      authRepository: authRepository,
+    );
+    await login(authRepository);
+    await repository.load();
+
+    final save = repository.setLists(cafe, {1});
+    await authRepository.logout();
     saving.complete(
       jsonResponse({
         'list_ids': [1],
@@ -276,9 +280,8 @@ void main() {
       }),
     );
     await save;
-    await cancel;
 
-    expect(puts, ['{"list_ids":[1]}']);
+    expect(repository.isSaved(cafe.id), isFalse);
   });
 
   test('로그아웃 전에 만든 리스트는 다음 회원의 리스트에 넣지 않는다', () async {
@@ -425,5 +428,24 @@ void main() {
     expect(repository.lists.map((list) => (list.id, list.storeCount)), [
       (1, 1),
     ]);
+  });
+
+  test('보내는 중인 담기가 실패해도 기다리던 리스트 지우기는 끝난다', () async {
+    final saving = Completer<http.Response>();
+    final server = savedServer(savedJson([defaultList, gangnamList]));
+    final repository = buildSavedRepository(
+      [],
+      (request) => request.method == 'PUT' ? saving.future : server(request),
+    );
+    await repository.load();
+
+    final save = repository.setLists(cafe, {7});
+    final delete = repository.deleteList(7);
+    saving.complete(jsonResponse({}, 500));
+
+    await expectLater(save, throwsA(isA<ApiException>()));
+    await delete;
+    expect(repository.lists.map((list) => list.id), [1]);
+    expect(repository.isSaved(cafe.id), isFalse);
   });
 }
