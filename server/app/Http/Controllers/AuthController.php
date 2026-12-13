@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
@@ -32,17 +34,23 @@ class AuthController extends Controller
     }
 
     // 지금 쓰고있는 토큰을 삭제. 다른 기기의 로그인은 그대로임.
-    public function logout(Request $request): Response
+    public function logout(#[CurrentUser] User $user): Response
     {
-        $request->user()->currentAccessToken()->delete();
+        $user->currentAccessToken()->delete();
 
         return response()->noContent();
     }
 
-    // 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다.
-    public function withdraw(Request $request): Response
+    // 내 정보
+    public function show(#[CurrentUser] User $user): UserResource
     {
-        $request->user()->withdraw();
+        return new UserResource($user);
+    }
+
+    // 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다.
+    public function withdraw(#[CurrentUser] User $user): Response
+    {
+        $user->withdraw();
 
         return response()->noContent();
     }
