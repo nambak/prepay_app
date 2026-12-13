@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PointType;
+use App\Http\Resources\ChargeResource;
 use App\Models\Store;
-use Illuminate\Http\JsonResponse;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +16,7 @@ class ChargeController extends Controller
      * 충전: 고른 충전 상품만큼 충전포인트 묶음을 하나 만들고, 충전 완료 화면(04-08)에 보일 내용을 돌려준다.
      * 포인트와 낼 돈은 앱이 보낸 값을 믿지 않고 이 가게의 충전 상품으로 계산한다.
      */
-    public function __invoke(Request $request, Store $store): JsonResponse
+    public function __invoke(Request $request, Store $store, #[CurrentUser] User $user): ChargeResource
     {
         $products = $store->chargeProducts->keyBy('id');
 
@@ -34,7 +36,7 @@ class ChargeController extends Controller
         }
 
         // 가짜 결제: 결제된 것으로 본다. PG사가 정해지면 여기서 결제 승인을 받는다.
-        $lot = $request->user()->pointLots()->create([
+        $lot = $user->pointLots()->create([
             'store_id' => $store->id,
             'type' => PointType::Charge,
             'amount' => $amount,
@@ -42,12 +44,7 @@ class ChargeController extends Controller
             'paid_won' => $paidWon,
         ]);
 
-        return response()->json([
-            'id' => $lot->id,
-            'store_name' => $store->name,
-            'amount' => $lot->amount,
-            'paid_won' => $lot->paid_won,
-            'charged_at' => $lot->created_at->toIso8601String(),
-        ], 201);
+        // 방금 만든 묶음이라 201로 나간다
+        return new ChargeResource($lot->setRelation('store', $store));
     }
 }

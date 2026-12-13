@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\StoreResource;
 use App\Http\Resources\StoreSummaryResource;
-use App\Models\ChargeProduct;
 use App\Models\Store;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -23,25 +23,13 @@ class StoreController extends Controller
 
     /**
      * 가게 상세: 가게 정보와 충전 상품(포인트가 작은 순).
-     *
-     * @return array<string, mixed>
      */
-    public function show(Store $store): array
+    public function show(Store $store): StoreResource
     {
-        return [
-            'id' => $store->id,
-            'name' => $store->name,
-            'kind' => $store->kind,
-            'address' => $store->address,
-            'phone' => $store->phone,
-            'charge_products' => $store->chargeProducts()->orderBy('amount')->get()
-                ->map(fn (ChargeProduct $product) => [
-                    'id' => $product->id,
-                    'amount' => $product->amount,
-                    'price_won' => $product->price_won,
-                    'discount_rate' => $product->discountRate(),
-                ])
-                ->all(),
-        ];
+        return new StoreResource(
+            $store->load([
+                'chargeProducts' => fn ($query) => $query->orderBy('amount'),
+            ])
+        );
     }
 }

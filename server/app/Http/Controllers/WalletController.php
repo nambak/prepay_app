@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PointType;
+use App\Http\Resources\WalletItemResource;
 use App\Models\PointLot;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -53,15 +54,9 @@ class WalletController extends Controller
                     'kind' => $store->kind,
                     'visit_count' => $visitByStore[$store->id] ?? 0,
                     'saved_won' => $savedWonByStore[$store->id] ?? 0,
-                    'items' => $storeLots
+                    'items' => WalletItemResource::collection($storeLots
                         ->sortBy(fn (PointLot $lot) => array_search($lot->type, PointType::cases(), true))
-                        ->map(fn (PointLot $lot) => [
-                            'type' => $lot->type,
-                            'amount' => $lot->balance,
-                            'days_left' => $lot->daysLeft(),
-                        ])
-                        ->values()
-                        ->all(),
+                        ->values()),
                 ];
             })
             ->values()

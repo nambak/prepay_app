@@ -52,6 +52,19 @@ it('받은 토큰으로 지갑을 보고, 로그아웃하면 그 토큰은 더�
     $this->withToken($token)->getJson('/api/wallet')->assertUnauthorized();
 });
 
+it('내 정보는 id, 이름, 이메일만 돌려준다', function () {
+    $user = User::sole();
+    $token = $this->postJson('/api/login', $this->credentials)->json('token');
+
+    $this->withToken($token)->getJson('/api/user')
+        ->assertOk()
+        ->assertExactJson([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => 'hana@example.com',
+        ]);
+});
+
 it('같은 이메일로 1분에 5번 넘게 시도하면 막는다', function () {
     foreach (range(1, 5) as $i) {
         $this->postJson('/api/login', $this->wrongCredentials)->assertUnprocessable();
