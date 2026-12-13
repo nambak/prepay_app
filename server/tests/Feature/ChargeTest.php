@@ -38,6 +38,7 @@ it('고른 충전 상품만큼 충전포인트 묶음을 하나 만들고 충전
 
     $response->assertCreated()->assertExactJson([
         'id' => $lot->id,
+        'store_id' => $store->id,
         'store_name' => '하루카페',
         'amount' => 250000,
         'paid_won' => 227500,
