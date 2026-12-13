@@ -1,5 +1,7 @@
 <?php
 
+use App\Filament\Resources\PointUses\Pages\ManagePointUses;
+use App\Filament\Resources\PointUses\Widgets\PointUseStats;
 use App\Filament\Resources\Stores\Pages\ManageStores;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\PointLot;
@@ -134,4 +136,127 @@ it('충전 상품의 내는 돈은 충전 포인트보다 클 수 없다', funct
         ->assertHasActionErrors(['chargeProducts.0.price_won' => 'lte']);
 
     $this->assertDatabaseCount('charge_products', 0);
+});
+
+it('관리자 차감 내역은 처음에 오늘 차감만 최신 순으로 보여 준다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+    $user = User::factory()->create();
+    $store = Store::factory()->create();
+    PointLot::factory()->for($user)->for($store)->create();
+
+    $useAt = function (string $time) use ($user, $store) {
+        $this->travelTo($time);
+
+        return $user->usePoints($store, 1000);
+    };
+
+    // 오늘 바로 앞뒤 1초는 빠진다
+    $yesterday = $useAt('2026-12-12 23:59:59');
+    $first = $useAt('2026-12-13 00:00:00');
+    $last = $useAt('2026-12-13 23:59:59');
+    $tomorrow = $useAt('2026-12-14 00:00:00');
+    $this->travelTo('2026-12-13 12:00:00');
+
+    Livewire::test(ManagePointUses::class)
+        ->assertCanSeeTableRecords([$last, $first], inOrder: true)
+        ->assertCanNotSeeTableRecords([$yesterday, $tomorrow]);
+});
+
+it('관리자 차감 내역은 가게와 날짜로 거를 수 있다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+    $user = User::factory()->create();
+    $cafe = Store::factory()->create();
+    $restaurant = Store::factory()->create();
+    PointLot::factory()->for($user)->for($cafe)->create();
+    PointLot::factory()->for($user)->for($restaurant)->create();
+
+    $this->travelTo('2026-12-12 10:00:00');
+    $cafeYesterday = $user->usePoints($cafe, 1000);
+    $this->travelTo('2026-12-13 10:00:00');
+    $cafeToday = $user->usePoints($cafe, 1000);
+    $restaurantToday = $user->usePoints($restaurant, 1000);
+
+    Livewire::test(ManagePointUses::class)
+        ->filterTable('store', $cafe->id)
+        ->assertCanSeeTableRecords([$cafeToday])
+        ->assertCanNotSeeTableRecords([$restaurantToday, $cafeYesterday])
+        ->filterTable('date', ['date' => '2026-12-12'])
+        ->assertCanSeeTableRecords([$cafeYesterday])
+        ->assertCanNotSeeTableRecords([$cafeToday, $restaurantToday]);
+});
+
+it('관리자 차감 내역의 한 줄은 시간, 손님, 가게, 쓴 포인트와 종류별 포인트, 방식을 보여 준다', function () {
+    $admin = createAdminAccount();
+    $user = User::factory()->create(['name' => '김하나']);
+    $store = Store::factory()->create(['name' => '하루카페2']);
+    PointLot::factory()->for($user)->for($store)->service()->create(['amount' => 3000, 'balance' => 3000]);
+    PointLot::factory()->for($user)->for($store)->create();
+
+    $this->travelTo('2026-12-13 14:03:00');
+    $user->usePoints($store, 18800);    // 서비스 3,000 + 충전 15,800
+    $this->travelTo('2026-12-13 15:00:00');
+    $chargeOnly = $user->usePoints($store, 1200);
+
+    $this->actingAs($admin, 'admin')
+        ->get('/admin/point-uses')
+        ->assertOk()
+        ->assertSeeInOrder(['14:03', '김하나', '하루카페2', '18,800P', '3,000P', '15,800P', '고객차감']);
+
+    // 서비스포인트를 쓰지 않았으면 0이다
+    Livewire::test(ManagePointUses::class)
+        ->assertTableColumnFormattedStateSet('service_amount', '0P', $chargeOnly);
+});
+
+it('관리자 차감 내역에서 탈퇴한 손님은 탈퇴한 회원으로 보인다', function () {
+    $admin = createAdminAccount();
+    $user = User::factory()->create();
+    $store = Store::factory()->create();
+    PointLot::factory()->for($user)->for($store)->create();
+    $user->usePoints($store, 1000);
+    $user->withdraw();
+
+    $this->actingAs($admin, 'admin')
+        ->get('/admin/point-uses')
+        ->assertOk()
+        ->assertSee('탈퇴한 회원');
+});
+
+it('차감 내역은 관리자 웹에서 만들거나 고치거나 지울 수 없다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+    $user = User::factory()->create();
+    $store = Store::factory()->create();
+    PointLot::factory()->for($user)->for($store)->create();
+    $use = $user->usePoints($store, 1000);
+
+    Livewire::test(ManagePointUses::class)
+        ->assertActionDoesNotExist('create')
+        ->assertActionDoesNotExist(TestAction::make('edit')->table($use))
+        ->assertActionDoesNotExist(TestAction::make('delete')->table($use));
+});
+
+it('관리자 차감 내역의 합계 카드는 거른 날과 가게의 쓴 포인트 합계와 건수를 보여 준다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+    $user = User::factory()->create();
+    $cafe = Store::factory()->create();
+    $restaurant = Store::factory()->create();
+    $empty = Store::factory()->create();
+    PointLot::factory()->for($user)->for($cafe)->create();
+    PointLot::factory()->for($user)->for($restaurant)->create();
+
+    $this->travelTo('2026-12-12 10:00:00');
+    $user->usePoints($cafe, 7000);  // 어제는 빠진다
+    $this->travelTo('2026-12-13 10:00:00');
+    $user->usePoints($cafe, 18800);
+    $user->usePoints($cafe, 1200);
+    $user->usePoints($restaurant, 5000);
+
+    $statsFor = fn (?Store $store) => Livewire::test(PointUseStats::class, [
+        'tableFilters' => [
+            'date' => ['date' => '2026-12-13'],
+            'store' => ['value' => $store?->id],
+        ]]);
+
+    $statsFor($cafe)->assertSeeInOrder(['20,000P', '2건']);
+    $statsFor(null)->assertSeeInOrder(['25,000P', '3건']);   // 가게를 고르지 않으면 모든 가게
+    $statsFor($empty)->assertSeeInOrder(['0P', '0건']);
 });
