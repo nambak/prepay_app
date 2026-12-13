@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\PointUses\Pages\ManagePointUses;
+use App\Filament\Resources\PointUses\Widgets\PointUseStats;
 use App\Filament\Resources\Stores\Pages\ManageStores;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\PointLot;
@@ -231,4 +232,31 @@ it('차감 내역은 관리자 웹에서 만들거나 고치거나 지울 수 �
         ->assertActionDoesNotExist('create')
         ->assertActionDoesNotExist(TestAction::make('edit')->table($use))
         ->assertActionDoesNotExist(TestAction::make('delete')->table($use));
+});
+
+it('관리자 차감 내역의 합계 카드는 거른 날과 가게의 쓴 포인트 합계와 건수를 보여 준다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+    $user = User::factory()->create();
+    $cafe = Store::factory()->create();
+    $restaurant = Store::factory()->create();
+    $empty = Store::factory()->create();
+    PointLot::factory()->for($user)->for($cafe)->create();
+    PointLot::factory()->for($user)->for($restaurant)->create();
+
+    $this->travelTo('2026-12-12 10:00:00');
+    $user->usePoints($cafe, 7000);  // 어제는 빠진다
+    $this->travelTo('2026-12-13 10:00:00');
+    $user->usePoints($cafe, 18800);
+    $user->usePoints($cafe, 1200);
+    $user->usePoints($restaurant, 5000);
+
+    $statsFor = fn (?Store $store) => Livewire::test(PointUseStats::class, [
+        'tableFilters' => [
+            'date' => ['date' => '2026-12-13'],
+            'store' => ['value' => $store?->id],
+        ]]);
+
+    $statsFor($cafe)->assertSeeInOrder(['20,000P', '2건']);
+    $statsFor(null)->assertSeeInOrder(['25,000P', '3건']);   // 가게를 고르지 않으면 모든 가게
+    $statsFor($empty)->assertSeeInOrder(['0P', '0건']);
 });
