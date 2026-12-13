@@ -43,7 +43,9 @@ class PointHistoryController extends Controller
      */
     public function uses(Request $request, #[CurrentUser] User $user): array
     {
-        $uses = $this->latestIn($user->pointUses()->withAmountsByType()->withVisitNumber(), $request);
+        $query = $user->pointUses();
+        $query->withAmountsByType()->withVisitNumber();
+        $uses = $this->latestIn($query, $request);
 
         return [
             'balance' => $this->balanceOf($user, PointType::Charge),
