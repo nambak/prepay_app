@@ -6,7 +6,7 @@ use App\Enums\PointType;
 use App\Http\Resources\WalletItemResource;
 use App\Models\PointLot;
 use App\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Support\Collection;
 
 class WalletController extends Controller
@@ -16,11 +16,8 @@ class WalletController extends Controller
      *
      * @return array{charge: int, shared: int, service: int, saved_won: int, stores: array<int, array<string, mixed>>}
      */
-    public function __invoke(Request $request): array
+    public function __invoke(#[CurrentUser] User $user): array
     {
-        /** @var User $user */
-        $user = $request->user();
-
         // 아낀 금액은 다 썼거나 기한이 지난 충전까지 모두 더한다.
         $savedWonByStore = $user->pointLots()
             ->where('type', PointType::Charge)
