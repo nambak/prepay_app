@@ -7,6 +7,7 @@ use App\Http\Resources\ChargeResource;
 use App\Http\Resources\PointUseResource;
 use App\Http\Resources\ServicePointResource;
 use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,11 +26,8 @@ class PointHistoryController extends Controller
      *
      * @return array{balance: int, items: AnonymousResourceCollection}
      */
-    public function charges(Request $request): array
+    public function charges(Request $request, #[CurrentUser] User $user): array
     {
-        /** @var User $user */
-        $user = $request->user();
-
         $lots = $this->latestIn($user->pointLots()->where('type', PointType::Charge), $request);
 
         return [
@@ -43,11 +41,8 @@ class PointHistoryController extends Controller
      *
      * @return array{balance: int, items: AnonymousResourceCollection}
      */
-    public function uses(Request $request): array
+    public function uses(Request $request, #[CurrentUser] User $user): array
     {
-        /** @var User $user */
-        $user = $request->user();
-
         $uses = $this->latestIn($user->pointUses()->withAmountsByType()->withVisitNumber(), $request);
 
         return [
@@ -61,11 +56,8 @@ class PointHistoryController extends Controller
      *
      * @return array{balance: int, items: AnonymousResourceCollection}
      */
-    public function service(Request $request): array
+    public function service(Request $request, #[CurrentUser] User $user): array
     {
-        /** @var User $user */
-        $user = $request->user();
-
         $lots = $this->latestIn($user->pointLots()->where('type', PointType::Service), $request);
 
         return [
