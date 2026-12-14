@@ -33,7 +33,7 @@ class ChargeOrderCard extends StatelessWidget {
                   children: [
                     Text(store.name, style: AppText.cardTitle),
                     Text(
-                      store.kind.label,
+                      store.category,
                       style: AppText.secondary.copyWith(
                         color: AppColors.textMuted,
                       ),

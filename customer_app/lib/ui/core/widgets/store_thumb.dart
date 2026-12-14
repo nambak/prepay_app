@@ -4,16 +4,8 @@ import '../../../domain/models/store.dart';
 import '../icons.dart';
 import '../tokens.dart';
 
-// 업종 이름, 썸네일 색과 아이콘.
+// 업종 썸네일의 색과 아이콘
 extension StoreKindLook on StoreKind {
-  String get label => switch (this) {
-    StoreKind.cafe => '카페',
-    StoreKind.food => '음식점',
-    StoreKind.bakery => '베이커리',
-    StoreKind.beauty => '뷰티',
-    StoreKind.shop => '일반 가게',
-  };
-
   AppTone get tone => switch (this) {
     StoreKind.cafe || StoreKind.shop => AppTone.a,
     StoreKind.food => AppTone.b,

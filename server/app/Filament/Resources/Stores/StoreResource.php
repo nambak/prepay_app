@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Stores;
 
-use App\Enums\StoreKind;
 use App\Filament\Resources\Stores\Pages\ManageStores;
 use App\Models\Store;
 use BackedEnum;
@@ -39,9 +38,11 @@ class StoreResource extends Resource
                     ->label('이름')
                     ->required()
                     ->maxLength(255),
-                Select::make('kind')
+                Select::make('store_category_id')
                     ->label('업종')
-                    ->options(StoreKind::class)
+                    ->relationship('category', 'name')
+                    ->searchable()
+                    ->preload()
                     ->required(),
                 TextInput::make('address')
                     ->label('주소')
@@ -84,7 +85,7 @@ class StoreResource extends Resource
                 TextColumn::make('name')
                     ->label('이름')
                     ->searchable(),
-                TextColumn::make('kind')
+                TextColumn::make('category.name')
                     ->label('업종'),
                 TextColumn::make('created_at')
                     ->label('등록일')

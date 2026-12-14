@@ -1,5 +1,6 @@
 import 'dart:math';
 
+// 업종 아이콘 묶음. 썸네일의 아이콘과 색을 정한다. 업종 이름은 서버가 준다
 enum StoreKind {
   cafe,
   food,
@@ -7,7 +8,7 @@ enum StoreKind {
   beauty,
   shop;
 
-  // 앱이 모르는 업종이 오면 일반 가게로 보여준다.
+  // 앱이 모르는 아이콘 묶음이 오면 일반 가게로 보여준다
   static StoreKind fromName(Object? name) => values.asNameMap()[name] ?? shop;
 }
 
@@ -17,12 +18,14 @@ class StoreSummary {
     required this.id,
     required this.name,
     required this.kind,
+    required this.category,
     required this.maxDiscountRate,
   });
 
   final int id;
   final String name;
   final StoreKind kind;
+  final String category; // 업종 이름(한식, 헤어...)
   final int? maxDiscountRate; // 충전 상품 중 가장 큰 할인율(%). 충전 상품이 없으면 null
 }
 
@@ -47,6 +50,7 @@ class StoreDetail {
     required this.id,
     required this.name,
     required this.kind,
+    required this.category,
     required this.address,
     required this.phone,
     required this.chargeProducts,
@@ -55,6 +59,7 @@ class StoreDetail {
   final int id;
   final String name;
   final StoreKind kind;
+  final String category; // 업종 이름(한식, 헤어...)
   final String? address;
   final String? phone;
   final List<ChargeProduct> chargeProducts; // 포인트가 작은 순
@@ -68,6 +73,7 @@ class StoreDetail {
     id: id,
     name: name,
     kind: kind,
+    category: category,
     maxDiscountRate: maxDiscountRate,
   );
 }

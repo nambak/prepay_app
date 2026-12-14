@@ -35,7 +35,7 @@ class WalletController extends Controller
 
         $lots = $user->pointLots()
             ->usable()
-            ->with('store')
+            ->with('store.category')
             ->orderBy('expires_on')
             ->orderBy('id')
             ->get();
@@ -48,7 +48,7 @@ class WalletController extends Controller
                 return [
                     'id' => $store->id,
                     'name' => $store->name,
-                    'kind' => $store->kind,
+                    'kind' => $store->category->kind,
                     'visit_count' => $visitByStore[$store->id] ?? 0,
                     'saved_won' => $savedWonByStore[$store->id] ?? 0,
                     'items' => WalletItemResource::collection($storeLots

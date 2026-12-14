@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Enums\StoreKind;
 use Database\Factories\StoreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -18,21 +18,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property string $name
- * @property StoreKind $kind
+ * @property int $store_category_id
  * @property string|null $address
  * @property string|null $phone
  */
-#[Fillable(['name', 'kind', 'address', 'phone'])]
+#[Fillable(['name', 'store_category_id', 'address', 'phone'])]
 class Store extends Model
 {
     /** @use HasFactory<StoreFactory> */
     use HasFactory;
 
-    protected function casts(): array
+    /**
+     * 업종. 앱이 그릴 아이콘 묶음(kind)도 업종에서 읽는다
+     *
+     * @return BelongsTo<StoreCategory, $this>
+     */
+    public function category(): BelongsTo
     {
-        return [
-            'kind' => StoreKind::class,
-        ];
+        return $this->belongsTo(StoreCategory::class, 'store_category_id');
     }
 
     /**

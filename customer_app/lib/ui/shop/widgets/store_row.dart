@@ -48,7 +48,7 @@ class StoreRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          store.kind.label,
+                          store.category,
                           style: AppText.secondary.copyWith(
                             color: AppColors.textMuted,
                           ),

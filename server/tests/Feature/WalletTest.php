@@ -13,8 +13,12 @@ beforeEach(function () {
 
 it('쓸 수 있는 포인트만 가게별로 돌려준다', function () {
     $user = User::factory()->create();
-    $restaurant = Store::factory()->create(['name' => '행복식당 1', 'kind' => StoreKind::Food]);
-    $cafe = Store::factory()->create(['name' => '하루카페2', 'kind' => StoreKind::Cafe]);
+    $restaurant = Store::factory()
+        ->forCategory(['name' => '한식', 'kind' => StoreKind::Food])
+        ->create(['name' => '행복식당 1']);
+    $cafe = Store::factory()
+        ->forCategory(['name' => '카페', 'kind' => StoreKind::Cafe])
+        ->create(['name' => '하루카페2']);
     $closed = Store::factory()->create();
 
     PointLot::factory()->for($user)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\StoreKind;
 use App\Models\SavedList;
 use App\Models\Store;
 use App\Models\User;
@@ -9,9 +10,13 @@ beforeEach(function () {
     $this->travelTo('2026-11-30 09:00:00');
 
     $this->user = User::factory()->create();
-    $this->cafe = Store::factory()->create(['name' => '하루카페 강남점', 'kind' => 'cafe']);
+    $this->cafe = Store::factory()
+        ->forCategory(['name' => '카페', 'kind' => StoreKind::Cafe])
+        ->create(['name' => '하루카페 강남점']);
     $this->cafe->chargeProducts()->create(['amount' => 50000, 'price_won' => 47500]);
-    $this->flower = Store::factory()->create(['name' => '봄꽃집', 'kind' => 'shop']);
+    $this->flower = Store::factory()
+        ->forCategory(['name' => '꽃집', 'kind' => StoreKind::Shop])
+        ->create(['name' => '봄꽃집']);
 
     Sanctum::actingAs($this->user);
 });
@@ -57,17 +62,37 @@ it('담은 가게를 처음 담은 시각이 늦은 순으로 돌려주고, 옮�
         ->assertOk()
         ->assertExactJson([
             'lists' => [
-                ['id' => $default->id, 'name' => '기본 리스트', 'is_default' => true, 'store_count' => 1],
-                ['id' => $gangnam->id, 'name' => '강남 맛집', 'is_default' => false, 'store_count' => 2],
+                [
+                    'id' => $default->id,
+                    'name' => '기본 리스트',
+                    'is_default' => true,
+                    'store_count' => 1,
+                ],
+                [
+                    'id' => $gangnam->id,
+                    'name' => '강남 맛집',
+                    'is_default' => false,
+                    'store_count' => 2,
+                ],
             ],
             'stores' => [
                 [
-                    'id' => $this->flower->id, 'name' => '봄꽃집', 'kind' => 'shop', 'max_discount_rate' => null,
-                    'list_ids' => [$default->id, $gangnam->id], 'saved_at' => '2026-11-30T11:00:00+09:00',
+                    'id' => $this->flower->id,
+                    'name' => '봄꽃집',
+                    'kind' => 'shop',
+                    'category' => '꽃집',
+                    'max_discount_rate' => null,
+                    'list_ids' => [$default->id, $gangnam->id],
+                    'saved_at' => '2026-11-30T11:00:00+09:00',
                 ],
                 [
-                    'id' => $this->cafe->id, 'name' => '하루카페 강남점', 'kind' => 'cafe', 'max_discount_rate' => 5,
-                    'list_ids' => [$gangnam->id], 'saved_at' => '2026-11-30T10:00:00+09:00',
+                    'id' => $this->cafe->id,
+                    'name' => '하루카페 강남점',
+                    'kind' => 'cafe',
+                    'category' => '카페',
+                    'max_discount_rate' => 5,
+                    'list_ids' => [$gangnam->id],
+                    'saved_at' => '2026-11-30T10:00:00+09:00',
                 ],
             ],
             'limits' => ['name_length' => 15, 'list_count' => 20],

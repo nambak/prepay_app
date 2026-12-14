@@ -3,35 +3,45 @@
 use App\Enums\StoreKind;
 use App\Models\Store;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Laravel\Sanctum\Sanctum;
 
 it('가게 목록은 가게마다 가장 큰 할인율을 함께 준다', function () {
-    $cafe = Store::factory()->create([
-        'name' => '하루카페 강남점',
-        'kind' => StoreKind::Cafe,
-    ]);
+    $cafe = Store::factory()
+        ->forCategory(['name' => '카페', 'kind' => StoreKind::Cafe])
+        ->create(['name' => '하루카페 강남점']);
     $cafe->chargeProducts()->createMany([
         ['amount' => 50000, 'price_won' => 47500],
         ['amount' => 100000, 'price_won' => 80000],
     ]);
-    $flower = Store::factory()->create([
-        'name' => '봄꽃집',
-        'kind' => StoreKind::Shop,
-    ]);
+    $flower = Store::factory()
+        ->forCategory(['name' => '꽃집', 'kind' => StoreKind::Shop])
+        ->create(['name' => '봄꽃집']);
     Sanctum::actingAs(User::factory()->create());
 
     $this->getJson('/api/stores')
         ->assertOk()
         ->assertExactJson(['stores' => [
-            ['id' => $cafe->id, 'name' => '하루카페 강남점', 'kind' => 'cafe', 'max_discount_rate' => 20],
-            ['id' => $flower->id, 'name' => '봄꽃집', 'kind' => 'shop', 'max_discount_rate' => null],
+            [
+                'id' => $cafe->id,
+                'name' => '하루카페 강남점',
+                'kind' => 'cafe',
+                'category' => '카페',
+                'max_discount_rate' => 20,
+            ],
+            [
+                'id' => $flower->id,
+                'name' => '봄꽃집',
+                'kind' => 'shop',
+                'category' => '꽃집',
+                'max_discount_rate' => null,
+            ],
         ]]);
 });
 
 it('가게 상세는 충전 상품을 포인트가 작은 순으로 주고, 할인율의 소수점은 버린다', function () {
-    $cafe = Store::factory()->create([
+    $cafe = Store::factory()->forCategory(['name' => '카페', 'kind' => StoreKind::Cafe])->create([
         'name' => '하루카페 강남점',
-        'kind' => StoreKind::Cafe,
         'address' => '서울시 행복구 행복로 123 1층',
         'phone' => '02-1234-5678',
     ]);
@@ -47,6 +57,7 @@ it('가게 상세는 충전 상품을 포인트가 작은 순으로 주고, 할�
             'id' => $cafe->id,
             'name' => '하루카페 강남점',
             'kind' => 'cafe',
+            'category' => '카페',
             'address' => '서울시 행복구 행복로 123 1층',
             'phone' => '02-1234-5678',
             'charge_products' => [
@@ -54,6 +65,12 @@ it('가게 상세는 충전 상품을 포인트가 작은 순으로 주고, 할�
                 ['id' => $large->id, 'amount' => 100000, 'price_won' => 80000, 'discount_rate' => 20],
             ],
         ]);
+});
+
+it('가게가 쓰는 업종은 지울 수 없다', function () {
+    $store = Store::factory()->create();
+
+    expect(fn () => $store->category->delete())->toThrow(QueryException::class);
 });
 
 it('가게 목록과 상세는 로그인해야 볼 수 있다', function () {

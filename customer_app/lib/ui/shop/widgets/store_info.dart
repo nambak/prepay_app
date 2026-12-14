@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/store.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
-import '../../core/widgets/store_thumb.dart';
 
 class StoreInfo extends StatelessWidget {
   const new(this.store, {super.key});
@@ -22,7 +21,7 @@ class StoreInfo extends StatelessWidget {
         children: [
           Text(store.name, style: AppText.title.copyWith(letterSpacing: -0.4)),
           Text(
-            store.kind.label,
+            store.category,
             style: AppText.label.copyWith(color: AppColors.textMuted),
           ),
           if (rate != null && rate > 0) _DiscountBox(rate),

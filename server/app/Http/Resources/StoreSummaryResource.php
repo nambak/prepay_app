@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * 가게 목록의 한 줄. 가게 찾기와 저장한 가게가 같이 쓴다.
- * chargeProducts를 함께 불러서 쓴다
+ * 가게 목록의 한 줄. 가게 찾기와 저장한 가게가 같이 쓴다
+ * category와 chargeProducts를 함께 불러서 쓴다
  *
  * @mixin Store
  */
@@ -24,7 +24,8 @@ class StoreSummaryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'kind' => $this->kind,
+            'kind' => $this->category->kind,
+            'category' => $this->category->name,
             'max_discount_rate' => $this->maxDiscountRate(),
         ];
     }

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\StoreKind;
 use App\Models\Store;
+use App\Models\StoreCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +20,7 @@ class StoreFactory extends Factory
     {
         return [
             'name' => fake()->company(),
-            'kind' => fake()->randomElement(StoreKind::cases()),
+            'store_category_id' => StoreCategory::factory(),
         ];
     }
 }

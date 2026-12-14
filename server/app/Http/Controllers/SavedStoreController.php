@@ -27,7 +27,7 @@ class SavedStoreController extends Controller
             ->orderByDesc('is_default')
             ->orderBy('id')
             ->get();
-        $stores = Store::savedBy($user)->with('chargeProducts')->get();
+        $stores = Store::savedBy($user)->with(['category', 'chargeProducts'])->get();
 
         return [
             'lists' => SavedListResource::collection($lists),
