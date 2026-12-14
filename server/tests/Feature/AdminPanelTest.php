@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\StoreKind;
 use App\Filament\Resources\PointUses\Pages\ManagePointUses;
 use App\Filament\Resources\PointUses\Widgets\PointUseStats;
+use App\Filament\Resources\StoreCategories\Pages\ManageStoreCategories;
 use App\Filament\Resources\Stores\Pages\ManageStores;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\PointLot;
@@ -83,13 +85,44 @@ it('관리자 가게 목록은 업종 이름을 보여 준다', function () {
         ->assertSee('디저트·베이커리');
 });
 
-it('회원과 가게는 관리자 웹에서 지울 수 없다', function () {
+it('회원과 가게, 업종은 관리자 웹에서 지울 수 없다', function () {
     $this->actingAs(createAdminAccount(), 'admin');
 
     Livewire::test(ManageUsers::class)
         ->assertActionDoesNotExist(TestAction::make('delete')->table(User::factory()->create()));
     Livewire::test(ManageStores::class)
         ->assertActionDoesNotExist(TestAction::make('delete')->table(Store::factory()->create()));
+    Livewire::test(ManageStoreCategories::class)
+        ->assertActionDoesNotExist(TestAction::make('delete')->table(StoreCategory::factory()->create()));
+});
+
+it('관리자는 업종을 추가하고 고칠 수 있다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+
+    Livewire::test(ManageStoreCategories::class)
+        ->callAction('create', ['name' => '헤어', 'kind' => 'beauty'])
+        ->assertHasNoActionErrors();
+
+    $hair = StoreCategory::firstWhere('name', '헤어');
+    expect($hair->kind)->toBe(StoreKind::Beauty);
+
+    // 이름을 그대로 두고 고쳐도 겹친다고 막지 않는다
+    Livewire::test(ManageStoreCategories::class)
+        ->callAction(TestAction::make('edit')->table($hair), ['kind' => 'shop'])
+        ->assertHasNoActionErrors();
+
+    expect($hair->refresh()->kind)->toBe(StoreKind::Shop);
+});
+
+it('이름이 겹치는 업종은 만들 수 없다', function () {
+    $this->actingAs(createAdminAccount(), 'admin');
+    StoreCategory::factory()->create(['name' => '한식']);
+
+    Livewire::test(ManageStoreCategories::class)
+        ->callAction('create', ['name' => '한식', 'kind' => 'food'])
+        ->assertHasActionErrors(['name' => 'unique']);
+
+    $this->assertDatabaseCount('store_categories', 1);
 });
 
 it('관리자는 포인트 목록에서 회원·가게·남은 포인트를 볼 수 있다', function () {
