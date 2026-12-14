@@ -23,6 +23,7 @@ StoreSummary storeSummaryFromJson(JsonMap json) => StoreSummary(
   id: json['id'] as int,
   name: json['name'] as String,
   kind: StoreKind.fromName(json['kind']),
+  category: json['category'] as String,
   maxDiscountRate: json['max_discount_rate'] as int?,
 );
 
@@ -30,6 +31,7 @@ StoreDetail _detailFromJson(JsonMap json) => StoreDetail(
   id: json['id'] as int,
   name: json['name'] as String,
   kind: StoreKind.fromName(json['kind']),
+  category: json['category'] as String,
   address: json['address'] as String?,
   phone: json['phone'] as String?,
   chargeProducts: [

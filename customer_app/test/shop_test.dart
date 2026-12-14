@@ -9,6 +9,7 @@ import 'package:prepay_app/data/repositories/auth_repository.dart';
 import 'package:prepay_app/data/repositories/saved_repository.dart';
 import 'package:prepay_app/data/repositories/store_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
+import 'package:prepay_app/domain/models/store.dart';
 import 'package:prepay_app/ui/core/theme.dart';
 import 'package:prepay_app/ui/shop/view_models/shop_view_model.dart';
 import 'package:prepay_app/ui/shop/view_models/store_view_model.dart';
@@ -17,8 +18,20 @@ import 'package:prepay_app/ui/shop/widgets/store_screen.dart';
 
 const _storesJson = {
   'stores': [
-    {'id': 2, 'name': '하루카페2', 'kind': 'cafe', 'max_discount_rate': 20},
-    {'id': 5, 'name': '아침베이커리', 'kind': 'bakery', 'max_discount_rate': null},
+    {
+      'id': 2,
+      'name': '하루카페2',
+      'kind': 'cafe',
+      'category': '카페',
+      'max_discount_rate': 20,
+    },
+    {
+      'id': 5,
+      'name': '아침베이커리',
+      'kind': 'bakery',
+      'category': '디저트·베이커리',
+      'max_discount_rate': null,
+    },
   ],
 };
 
@@ -26,6 +39,7 @@ const _storeJson = {
   'id': 2,
   'name': '하루카페2',
   'kind': 'cafe',
+  'category': '브런치 카페',
   'address': '서울시 행복구 하늘로 12 2층',
   'phone': null,
   'charge_products': [
@@ -75,6 +89,7 @@ void main() {
     expect(find.text('카페'), findsOneWidget);
     expect(find.text('최대 20%'), findsOneWidget);
     expect(find.text('아침베이커리'), findsOneWidget);
+    expect(find.text('디저트·베이커리'), findsOneWidget);
     expect(find.textContaining('최대'), findsOneWidget);
   });
 
@@ -100,6 +115,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('브런치 카페'), findsOneWidget);
     expect(find.text('충전하면 최대 20% 할인'), findsOneWidget);
     expect(find.text('서울시 행복구 하늘로 12 2층'), findsOneWidget);
     expect(find.text('50,000P'), findsOneWidget);
@@ -112,5 +128,10 @@ void main() {
     await tester.tap(find.text('복사'));
     await tester.pump();
     expect(find.text('주소를 복사했어요'), findsOneWidget);
+  });
+
+  test('앱이 모르는 아이콘 묶음은 일반 가게로 본다', () {
+    expect(StoreKind.fromName('pet'), StoreKind.shop);
+    expect(StoreKind.fromName(null), StoreKind.shop);
   });
 }

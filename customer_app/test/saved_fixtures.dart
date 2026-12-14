@@ -16,6 +16,7 @@ final cafe = StoreSummary(
   id: 3,
   name: '하루카페 강남점',
   kind: StoreKind.cafe,
+  category: '카페',
   maxDiscountRate: 5,
 );
 
@@ -46,6 +47,7 @@ final cafeJson = {
   'id': 3,
   'name': '하루카페 강남점',
   'kind': 'cafe',
+  'category': '카페',
   'max_discount_rate': 5,
   'list_ids': [1, 7],
   'saved_at': '2026-11-30T11:00:00+09:00',
@@ -54,6 +56,7 @@ final flowerJson = {
   'id': 5,
   'name': '봄꽃집',
   'kind': 'shop',
+  'category': '꽃집',
   'max_discount_rate': null,
   'list_ids': [1],
   'saved_at': '2026-11-29T18:30:00+09:00',

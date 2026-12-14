@@ -22,6 +22,7 @@ const _storeJson = {
   'id': 2,
   'name': '하루카페2',
   'kind': 'cafe',
+  'category': '브런치 카페',
   'address': null,
   'phone': null,
   'charge_products': [
@@ -130,6 +131,7 @@ void main() {
     await tester.tap(find.text('127,500원 결제하기'));
     await tester.pumpAndSettle();
     expect(find.text('포인트 충전'), findsOneWidget);
+    expect(find.text('브런치 카페'), findsOneWidget);
     expect(find.text('50,000P × 1'), findsOneWidget);
     expect(find.text('100,000P × 1'), findsOneWidget);
     expect(find.text('−22,500원'), findsOneWidget);
