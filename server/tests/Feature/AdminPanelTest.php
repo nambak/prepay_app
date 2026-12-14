@@ -6,6 +6,7 @@ use App\Filament\Resources\Stores\Pages\ManageStores;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\PointLot;
 use App\Models\Store;
+use App\Models\StoreCategory;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Repeater;
@@ -57,11 +58,29 @@ it('관리자 회원 검색은 대소문자를 가리지 않는다', function ()
 it('관리자는 가게를 추가할 수 있다', function () {
     $this->actingAs(createAdminAccount(), 'admin');
 
+    $korean = StoreCategory::factory()->create(['name' => '한식']);
+
     Livewire::test(ManageStores::class)
-        ->callAction('create', ['name' => '행복식당 1', 'kind' => 'food'])
+        ->callAction('create', [
+            'name' => '행복식당 1',
+            'store_category_id' => $korean->id,
+        ])
         ->assertHasNoActionErrors();
 
-    $this->assertDatabaseHas('stores', ['name' => '행복식당 1', 'kind' => 'food']);
+    $this->assertDatabaseHas('stores', [
+        'name' => '행복식당 1',
+        'store_category_id' => $korean->id,
+    ]);
+});
+
+it('관리자 가게 목록은 업종 이름을 보여 준다', function () {
+    $admin = createAdminAccount();
+    Store::factory()->forCategory(['name' => '디저트·베이커리'])->create();
+
+    $this->actingAs($admin, 'admin')
+        ->get('/admin/stores')
+        ->assertOk()
+        ->assertSee('디저트·베이커리');
 });
 
 it('회원과 가게는 관리자 웹에서 지울 수 없다', function () {
@@ -112,6 +131,7 @@ it('관리자는 가게를 추가하면서 충전 상품을 넣을 수 있다.',
         ->callAction('create', [
             'name' => '하루카페 강남점',
             'kind' => 'cafe',
+            'store_category_id' => StoreCategory::factory()->create()->id,
             'chargeProducts' => [['amount' => 50000, 'price_won' => 47500]],
         ])
         ->assertHasNoActionErrors();
@@ -130,7 +150,7 @@ it('충전 상품의 내는 돈은 충전 포인트보다 클 수 없다', funct
     Livewire::test(ManageStores::class)
         ->callAction('create', [
             'name' => '하루카페 강남점',
-            'kind' => 'cafe',
+            'store_category_id' => StoreCategory::factory()->create()->id,
             'chargeProducts' => [['amount' => 50000, 'price_won' => 50001]],
         ])
         ->assertHasActionErrors(['chargeProducts.0.price_won' => 'lte']);

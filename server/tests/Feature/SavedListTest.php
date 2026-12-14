@@ -6,8 +6,8 @@ use Laravel\Sanctum\Sanctum;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
-    $this->cafe = Store::factory()->create(['name' => '하루카페 강남점', 'kind' => 'cafe']);
-    $this->flower = Store::factory()->create(['name' => '봄꽃집', 'kind' => 'shop']);
+    $this->cafe = Store::factory()->create(['name' => '하루카페 강남점']);
+    $this->flower = Store::factory()->create(['name' => '봄꽃집']);
 
     Sanctum::actingAs($this->user);
 });

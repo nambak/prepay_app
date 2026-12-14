@@ -6,6 +6,7 @@ use App\Enums\StoreKind;
 use App\Models\Admin;
 use App\Models\PointLot;
 use App\Models\Store;
+use App\Models\StoreCategory;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -34,35 +35,56 @@ class DatabaseSeeder extends Seeder
             'password' => 'password1234',
         ]);
 
+        // 업종. 시안 03-03의 FOOD 목록에 아래 가게와 가게 줄(03-01)이 쓰는 업종을 더했다
+        $categories = collect([
+            '한식' => StoreKind::Food,
+            '분식' => StoreKind::Food,
+            '아시안' => StoreKind::Food,
+            '양식' => StoreKind::Food,
+            '샐러드' => StoreKind::Food,
+            '주점' => StoreKind::Food,
+            '치킨' => StoreKind::Food,
+            '카페' => StoreKind::Cafe,
+            '디저트·베이커리' => StoreKind::Bakery,
+            '떡집' => StoreKind::Bakery,
+            '헤어' => StoreKind::Beauty,
+            '반찬' => StoreKind::Shop,
+            '과일' => StoreKind::Shop,
+            '마트' => StoreKind::Shop,
+            '정육' => StoreKind::Shop,
+            '식료품점' => StoreKind::Shop,
+            '꽃집' => StoreKind::Shop,
+        ])->map(fn (StoreKind $kind, string $name) => StoreCategory::create(['name' => $name, 'kind' => $kind]));
+
         // 테스트 계정의 포인트. 시안 05-01·05-08과 비슷하게 넣는다.
         $restaurant = Store::factory()->create([
             'name' => '행복식당 1',
-            'kind' => StoreKind::Food,
+            'store_category_id' => $categories['한식']->id,
             'address' => '서울시 행복구 행복로 45',
             'phone' => '02-1234-5678',
         ]);
         $cafe = Store::factory()->create([
             'name' => '하루카페2',
-            'kind' => StoreKind::Cafe,
+            'store_category_id' => $categories['카페']->id,
             'address' => '서울시 행복구 하늘로 12 2층',
             'phone' => '02-2345-6789',
         ]);
         $sandwich = Store::factory()->create([
             'name' => '행복샌드위치',
-            'kind' => StoreKind::Food,
+            'store_category_id' => $categories['양식']->id,
             'address' => '서울시 행복구 행복로 78',
             'phone' => '02-3456-7890',
         ]);
         $flower = Store::factory()->create([
             'name' => '봄꽃집',
-            'kind' => StoreKind::Shop,
+            'store_category_id' => $categories['꽃집']->id,
             'address' => '서울시 행복구 하늘로 30',
             'phone' => '02-4567-8901',
         ]);
         // 포인트도 충전 상품도 없는 가게(가게찾기에서 할인 배지가 없는 라인)
         Store::factory()->create([
             'name' => '아침베이커리',
-            'kind' => StoreKind::Bakery,
+            'store_category_id' => $categories['디저트·베이커리']->id,
             'address' => '서울시 행복구 하늘로 5',
         ]);
 

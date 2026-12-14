@@ -5,7 +5,7 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * 가게 업종. 앱의 StoreKind(아이콘 묶음)와 같은 값이다.
+ * 앱이 그릴 업종 아이콘 묶음. 앱의 StoreKind와 같은 값이다. 업종(StoreCategory)마다 하나를 고른다
  */
 enum StoreKind: string implements HasLabel
 {

@@ -16,7 +16,7 @@ class StoreController extends Controller
      */
     public function index(): array
     {
-        $stores = Store::with('chargeProducts')->orderBy('id')->get();
+        $stores = Store::with(['category', 'chargeProducts'])->orderBy('id')->get();
 
         return ['stores' => StoreSummaryResource::collection($stores)];
     }
@@ -28,6 +28,7 @@ class StoreController extends Controller
     {
         return new StoreResource(
             $store->load([
+                'category',
                 'chargeProducts' => fn ($query) => $query->orderBy('amount'),
             ])
         );

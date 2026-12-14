@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * 가게 상세. chargeProducts를 포인트가 작은 순으로 불러서 쓴다
+ * 가게 상세. category와 chargeProducts를 포인트가 작은 순으로 불러서 쓴다
  *
  * @mixin Store
  */
@@ -23,7 +23,8 @@ class StoreResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'kind' => $this->kind,
+            'kind' => $this->category->kind,
+            'category' => $this->category->name,
             'address' => $this->address,
             'phone' => $this->phone,
             'charge_products' => ChargeProductResource::collection($this->chargeProducts),
