@@ -27,6 +27,7 @@ it('가게 목록은 가게마다 가장 큰 할인율을 함께 준다', functi
                 'name' => '하루카페 강남점',
                 'kind' => 'cafe',
                 'category' => '카페',
+                'category_id' => $cafe->store_category_id,
                 'max_discount_rate' => 20,
             ],
             [
@@ -34,6 +35,7 @@ it('가게 목록은 가게마다 가장 큰 할인율을 함께 준다', functi
                 'name' => '봄꽃집',
                 'kind' => 'shop',
                 'category' => '꽃집',
+                'category_id' => $flower->store_category_id,
                 'max_discount_rate' => null,
             ],
         ]]);
@@ -58,6 +60,7 @@ it('가게 상세는 충전 상품을 포인트가 작은 순으로 주고, 할�
             'name' => '하루카페 강남점',
             'kind' => 'cafe',
             'category' => '카페',
+            'category_id' => $cafe->store_category_id,
             'address' => '서울시 행복구 행복로 123 1층',
             'phone' => '02-1234-5678',
             'charge_products' => [

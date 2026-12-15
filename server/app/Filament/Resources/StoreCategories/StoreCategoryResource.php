@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\StoreCategories;
 
 use App\Enums\StoreKind;
+use App\Enums\StoreSection;
 use App\Filament\Resources\StoreCategories\Pages\ManageStoreCategories;
 use App\Models\StoreCategory;
 use BackedEnum;
@@ -39,6 +40,10 @@ class StoreCategoryResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->unique(),
+                Select::make('section')
+                    ->label('구분')
+                    ->options(StoreSection::class)
+                    ->required(),
                 Select::make('kind')
                     ->label('아이콘 묶음')
                     ->options(StoreKind::class)
@@ -54,6 +59,8 @@ class StoreCategoryResource extends Resource
                 TextColumn::make('name')
                     ->label('이름')
                     ->searchable(),
+                TextColumn::make('section')
+                    ->label('구분'),
                 TextColumn::make('kind')
                     ->label('아이콘 묶음'),
             ])

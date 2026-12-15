@@ -25,6 +25,7 @@ class StoreResource extends JsonResource
             'name' => $this->name,
             'kind' => $this->category->kind,
             'category' => $this->category->name,
+            'category_id' => $this->store_category_id,
             'address' => $this->address,
             'phone' => $this->phone,
             'charge_products' => ChargeProductResource::collection($this->chargeProducts),

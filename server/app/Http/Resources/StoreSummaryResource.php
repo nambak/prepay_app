@@ -26,6 +26,7 @@ class StoreSummaryResource extends JsonResource
             'name' => $this->name,
             'kind' => $this->category->kind,
             'category' => $this->category->name,
+            'category_id' => $this->store_category_id,
             'max_discount_rate' => $this->maxDiscountRate(),
         ];
     }

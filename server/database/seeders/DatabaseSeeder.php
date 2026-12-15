@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\StoreKind;
+use App\Enums\StoreSection;
 use App\Models\Admin;
 use App\Models\PointLot;
 use App\Models\Store;
@@ -35,7 +36,8 @@ class DatabaseSeeder extends Seeder
             'password' => 'password1234',
         ]);
 
-        // 업종. 시안 03-03의 FOOD 목록에 아래 가게와 가게 줄(03-01)이 쓰는 업종을 더했다
+        // 업종. FOOD 목록에 아래 가게와 가게 줄이 쓰는 업종을 더했다
+        // 구분은 FOOD 목록에 없는 헤어·꽃집만 LIFE
         $categories = collect([
             '한식' => StoreKind::Food,
             '분식' => StoreKind::Food,
@@ -54,7 +56,11 @@ class DatabaseSeeder extends Seeder
             '정육' => StoreKind::Shop,
             '식료품점' => StoreKind::Shop,
             '꽃집' => StoreKind::Shop,
-        ])->map(fn (StoreKind $kind, string $name) => StoreCategory::create(['name' => $name, 'kind' => $kind]));
+        ])->map(fn (StoreKind $kind, string $name) => StoreCategory::create([
+            'name' => $name,
+            'kind' => $kind,
+            'section' => in_array($name, ['헤어', '꽃집']) ? StoreSection::Life : StoreSection::Food,
+        ]));
 
         // 테스트 계정의 포인트. 시안 05-01·05-08과 비슷하게 넣는다.
         $restaurant = Store::factory()->create([
