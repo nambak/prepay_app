@@ -1,9 +1,4 @@
-// 서버 StoreController와 같은 모양의 응답
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prepay_app/data/repositories/auth_repository.dart';
 import 'package:prepay_app/data/repositories/saved_repository.dart';
@@ -13,25 +8,47 @@ import 'package:prepay_app/domain/models/store.dart';
 import 'package:prepay_app/ui/core/theme.dart';
 import 'package:prepay_app/ui/shop/view_models/shop_view_model.dart';
 import 'package:prepay_app/ui/shop/view_models/store_view_model.dart';
+import 'package:prepay_app/ui/shop/widgets/shop_filter_bar.dart';
 import 'package:prepay_app/ui/shop/widgets/shop_screen.dart';
+import 'package:prepay_app/ui/shop/widgets/store_row.dart';
 import 'package:prepay_app/ui/shop/widgets/store_screen.dart';
 
-const _storesJson = {
-  'stores': [
-    {
-      'id': 2,
-      'name': '하루카페2',
-      'kind': 'cafe',
-      'category': '카페',
-      'max_discount_rate': 20,
-    },
-    {
-      'id': 5,
-      'name': '아침베이커리',
-      'kind': 'bakery',
-      'category': '디저트·베이커리',
-      'max_discount_rate': null,
-    },
+import 'saved_fixtures.dart';
+
+// 서버 StoreController와 같은 모양의 가게 세 곳. 카페·디저트·베이커리는 FOOD, 꽃집은 LIFE
+const _cafe = {
+  'id': 2,
+  'name': '하루카페2',
+  'kind': 'cafe',
+  'category': '카페',
+  'category_id': 4,
+  'max_discount_rate': 20,
+};
+const _bakery = {
+  'id': 5,
+  'name': '아침베이커리',
+  'kind': 'bakery',
+  'category': '디저트·베이커리',
+  'category_id': 2,
+  'max_discount_rate': null,
+};
+const _flower = {
+  'id': 7,
+  'name': '봄꽃집',
+  'kind': 'shop',
+  'category': '꽃집',
+  'category_id': 1,
+  'max_discount_rate': null,
+};
+
+// 서버 StoreCategoryController와 같은 모양(가나다 순). 한식에는 가게가 없다
+const _categoriesJson = {
+  'categories': [
+    {'id': 1, 'name': '꽃집', 'section': 'life'},
+    {'id': 2, 'name': '디저트·베이커리', 'section': 'food'},
+    {'id': 3, 'name': '반려동물', 'section': 'pet'}, // 앱이 모르는 구분
+    {'id': 4, 'name': '카페', 'section': 'food'},
+    {'id': 5, 'name': '한식', 'section': 'food'},
   ],
 };
 
@@ -40,6 +57,7 @@ const _storeJson = {
   'name': '하루카페2',
   'kind': 'cafe',
   'category': '브런치 카페',
+  'category_id': 4,
   'address': '서울시 행복구 하늘로 12 2층',
   'phone': null,
   'charge_products': [
@@ -49,15 +67,19 @@ const _storeJson = {
 };
 
 StoreRepository _repositoryReturning(Map<String, Object?> json) =>
-    StoreRepository(
-      apiClient: ApiClient(
-        baseUrl: 'http://test',
-        // 한글이 들어 있어서 utf8 바이트로 응답을 만든다.
-        client: MockClient(
-          (_) async => http.Response.bytes(utf8.encode(jsonEncode(json)), 200),
-        ),
-      ),
-    );
+    StoreRepository(apiClient: mockApiClient((_) async => jsonResponse(json)));
+
+// 가게찾기 응답. 가게 목록과 업종 목록을 경로로 나눠 준다
+StoreRepository _shopRepository({
+  List<Object> stores = const [_cafe, _bakery, _flower],
+  int categoriesStatus = 200,
+}) => StoreRepository(
+  apiClient: mockApiClient(
+    (request) async => request.url.path == '/api/store-categories'
+        ? jsonResponse(_categoriesJson, categoriesStatus)
+        : jsonResponse({'stores': stores}),
+  ),
+);
 
 // 북마크는 saved_test.dart에서 본다. 여기서는 저장 상태를 받지 않은 채로 둔다
 SavedRepository _savedRepository() {
@@ -68,22 +90,48 @@ SavedRepository _savedRepository() {
   );
 }
 
+// 가게찾기를 시안과 같은 390x844 화면에 띄운다
+Future<void> _pumpShop(
+  WidgetTester tester, [
+  StoreRepository? repository,
+]) async {
+  usePhoneSize(tester);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: appTheme,
+      home: ShopScreen(
+        viewModel: ShopViewModel(
+          storeRepository: repository ?? _shopRepository(),
+        )..load(),
+        savedRepository: _savedRepository(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+// 칩 줄의 칩
+Finder _chip(String label) =>
+    find.descendant(of: find.byType(ShopFilterBar), matching: find.text(label));
+
+// 칩의 눌림 상태
+Matcher _selected(bool selected) =>
+    isSemantics(hasSelectedState: true, isSelected: selected);
+
+// 보이는 가게 이름. 위에서부터
+List<String> _storeNames(WidgetTester tester) => [
+  for (final row in tester.widgetList<StoreRow>(find.byType(StoreRow)))
+    row.store.name,
+];
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('가게 목록은 할인율이 있는 가게에만 할인 배지를 보여 준다.', (tester) async {
-    final viewModel = ShopViewModel(
-      storeRepository: _repositoryReturning(_storesJson),
-    )..load();
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: appTheme,
-        home: ShopScreen(
-          viewModel: viewModel,
-          savedRepository: _savedRepository(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpShop(tester);
 
     expect(find.text('하루카페2'), findsOneWidget);
     expect(find.text('카페'), findsOneWidget);
@@ -133,5 +181,54 @@ void main() {
   test('앱이 모르는 아이콘 묶음은 일반 가게로 본다', () {
     expect(StoreKind.fromName('pet'), StoreKind.shop);
     expect(StoreKind.fromName(null), StoreKind.shop);
+  });
+
+  testWidgets('All·FOOD·LIFE 칩을 누르면 그 구분 업종의 가게만 보여 준다', (tester) async {
+    await _pumpShop(tester);
+
+    expect(tester.getSemantics(_chip('All')), _selected(true));
+    expect(_storeNames(tester), ['하루카페2', '아침베이커리', '봄꽃집']);
+
+    await _tap(tester, _chip('LIFE'));
+    expect(tester.getSemantics(_chip('LIFE')), _selected(true));
+    expect(tester.getSemantics(_chip('All')), _selected(false));
+    expect(_storeNames(tester), ['봄꽃집']);
+
+    await _tap(tester, _chip('FOOD'));
+    expect(_storeNames(tester), ['하루카페2', '아침베이커리']);
+
+    await _tap(tester, _chip('All'));
+    expect(_storeNames(tester), ['하루카페2', '아침베이커리', '봄꽃집']);
+  });
+
+  testWidgets('거른 결과가 없으면 조건에 맞는 가게가 없다고 알려 준다', (tester) async {
+    await _pumpShop(tester, _shopRepository(stores: [_cafe]));
+
+    await _tap(tester, _chip('LIFE'));
+
+    expect(find.text('조건에 맞는 가게가 없어요'), findsOneWidget);
+    expect(find.text('아직 가게가 없어요'), findsNothing);
+  });
+
+  testWidgets('업종 목록을 불러오지 못하면 다시 불러오기 버튼을 보여 준다', (tester) async {
+    await _pumpShop(tester, _shopRepository(categoriesStatus: 500));
+
+    expect(find.text('가게를 불러오지 못했어요'), findsOneWidget);
+    expect(find.text('다시 불러오기'), findsOneWidget);
+    expect(find.byType(StoreRow), findsNothing);
+  });
+
+  test('업종 목록은 받은 순서대로 읽고, 앱이 모르는 구분의 업종은 뺀다', () async {
+    final categories = await _shopRepository().getCategories();
+
+    expect(
+      [for (final category in categories) (category.name, category.section)],
+      [
+        ('꽃집', StoreSection.life),
+        ('디저트·베이커리', StoreSection.food),
+        ('카페', StoreSection.food),
+        ('한식', StoreSection.food),
+      ],
+    );
   });
 }

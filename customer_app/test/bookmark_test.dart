@@ -20,19 +20,21 @@ import 'package:prepay_app/ui/shop/widgets/store_screen.dart';
 
 import 'saved_fixtures.dart';
 
-// 가게찾기와 가게 상세. 가게는 충전 상품이 없는 하루카페 강남점 하나
+// 가게찾기와 가게 상세. 가게는 충전 상품이 없는 하루카페 강남점 하나이고, 업종 목록은 비어 있다
 StoreRepository _storeRepository() => StoreRepository(
   apiClient: mockApiClient(
-    (request) async => request.url.path == '/api/stores'
-        ? jsonResponse({
-            'stores': [cafeJson],
-          })
-        : jsonResponse({
-            ...cafeJson,
-            'address': null,
-            'phone': null,
-            'charge_products': [],
-          }),
+    (request) async => switch (request.url.path) {
+      '/api/stores' => jsonResponse({
+        'stores': [cafeJson],
+      }),
+      '/api/store-categories' => jsonResponse({'categories': []}),
+      _ => jsonResponse({
+        ...cafeJson,
+        'address': null,
+        'phone': null,
+        'charge_products': [],
+      }),
+    },
   ),
 );
 

@@ -12,6 +12,28 @@ enum StoreKind {
   static StoreKind fromName(Object? name) => values.asNameMap()[name] ?? shop;
 }
 
+// 가게찾기의 업종 구분
+enum StoreSection {
+  food('FOOD'),
+  life('LIFE');
+
+  const new(this.label);
+
+  final String label;
+
+  // 앱이 모르는 구분이면 null
+  static StoreSection? fromName(Object? name) => values.asNameMap()[name];
+}
+
+// 업종
+class StoreCategory {
+  const new({required this.id, required this.name, required this.section});
+
+  final int id;
+  final String name;
+  final StoreSection section;
+}
+
 // 가게찾기 목록의 가게 한 곳
 class StoreSummary {
   const new({
@@ -19,6 +41,7 @@ class StoreSummary {
     required this.name,
     required this.kind,
     required this.category,
+    required this.categoryId,
     required this.maxDiscountRate,
   });
 
@@ -26,6 +49,7 @@ class StoreSummary {
   final String name;
   final StoreKind kind;
   final String category; // 업종 이름(한식, 헤어...)
+  final int categoryId; // 업종 id. 업종으로 거를 때 쓴다
   final int? maxDiscountRate; // 충전 상품 중 가장 큰 할인율(%). 충전 상품이 없으면 null
 }
 
@@ -51,6 +75,7 @@ class StoreDetail {
     required this.name,
     required this.kind,
     required this.category,
+    required this.categoryId,
     required this.address,
     required this.phone,
     required this.chargeProducts,
@@ -60,6 +85,7 @@ class StoreDetail {
   final String name;
   final StoreKind kind;
   final String category; // 업종 이름(한식, 헤어...)
+  final int categoryId;
   final String? address;
   final String? phone;
   final List<ChargeProduct> chargeProducts; // 포인트가 작은 순
@@ -74,6 +100,7 @@ class StoreDetail {
     name: name,
     kind: kind,
     category: category,
+    categoryId: categoryId,
     maxDiscountRate: maxDiscountRate,
   );
 }

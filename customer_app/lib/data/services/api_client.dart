@@ -115,6 +115,7 @@ class ApiClient {
   Future<JsonMap> getStores() => _get('/api/stores');
 
   Future<JsonMap> getStore(int id) => _get('/api/stores/$id');
+  Future<JsonMap> getStoreCategories() => _get('/api/store-categories');
 
   // ── 충전 ──
 

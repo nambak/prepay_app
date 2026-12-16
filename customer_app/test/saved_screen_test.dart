@@ -132,6 +132,7 @@ final _saved = savedJson(
       'name': '정육식당',
       'kind': 'food',
       'category': '한식',
+      'category_id': 6,
       'max_discount_rate': 10,
       'list_ids': [1],
       'saved_at': '2026-12-01T08:00:00+09:00',
