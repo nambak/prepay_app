@@ -6,6 +6,7 @@ import '../../../domain/models/point_history.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../core/widgets/segmented_switch.dart';
 
 // 기간 선택 시트. 고른 기간을 돌려주고, 그냥 닫으면 null
 // latest보다 뒤의 달과 해는 고를 수 없다
@@ -57,8 +58,9 @@ class _PeriodSheetState extends State<PeriodSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
           children: [
-            _UnitSwitch(
-              yearly: _yearly,
+            SegmentedSwitch(
+              options: [(false, '월별'), (true, '연도별')],
+              selected: _yearly,
               onChanged: (yearly) => setState(() => _yearly = yearly),
             ),
             Row(
@@ -116,64 +118,6 @@ class _PeriodSheetState extends State<PeriodSheet> {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// 월별 | 연도별. 회색 바탕 안에서 고른 칸만 흰색으로
-// 눌리는 높이는 바탕 높이(44)와 같고, 흰 칸은 그 안에 36으로 그린다
-class _UnitSwitch extends StatelessWidget {
-  const new({required this.yearly, required this.onChanged});
-
-  final bool yearly;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: AppColors.bgField,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          for (final (value, label) in [(false, '월별'), (true, '연도별')])
-            Expanded(
-              child: Semantics(
-                container: true,
-                button: true,
-                selected: value == yearly,
-                child: InkWell(
-                  onTap: () => onChanged(value),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Container(
-                      constraints: BoxConstraints(minHeight: 36),
-                      alignment: Alignment.center,
-                      decoration: value == yearly
-                          ? BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(9),
-                            )
-                          : null,
-                      child: Text(
-                        label,
-                        style: value == yearly
-                            ? AppText.label.copyWith(
-                                fontWeight: FontWeight.w700,
-                              )
-                            : AppText.labelMedium.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }

@@ -61,7 +61,7 @@ saved_lists (저장 리스트)                  saved_list_store (리스트에 �
     { "id": 7, "name": "강남 맛집", "is_default": false, "store_count": 4 }
   ],
   "stores": [
-    { "id": 3, "name": "하루카페 강남점", "kind": "cafe", "category": "카페", "max_discount_rate": 30,
+    { "id": 3, "name": "하루카페 강남점", "kind": "cafe", "category": "카페", "category_id": 4, "max_discount_rate": 30,
       "list_ids": [1, 7], "saved_at": "2026-11-30T14:05:00+09:00" }
   ],
   "limits": { "name_length": 15, "list_count": 20 }

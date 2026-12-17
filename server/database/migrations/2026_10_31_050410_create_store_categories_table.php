@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('name')->unique();
             // 앱이 그릴 아이콘 묶음: cafe·food·bakery·beauty·shop
             $table->string('kind');
+            // 가게찾기 구분: food·life
+            $table->string('section');
             $table->timestamps();
         });
     }

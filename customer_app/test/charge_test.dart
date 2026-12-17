@@ -22,6 +22,7 @@ const _storeJson = {
   'id': 2,
   'name': '하루카페2',
   'kind': 'cafe',
+  'category_id': 4,
   'category': '브런치 카페',
   'address': null,
   'phone': null,

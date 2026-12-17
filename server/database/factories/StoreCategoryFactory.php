@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\StoreKind;
+use App\Enums\StoreSection;
 use App\Models\StoreCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,6 +22,7 @@ class StoreCategoryFactory extends Factory
         return [
             'name' => fake()->unique()->word(),
             'kind' => fake()->randomElement(StoreKind::cases()),
+            'section' => fake()->randomElement(StoreSection::cases()),
         ];
     }
 }

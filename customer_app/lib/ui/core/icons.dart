@@ -31,6 +31,10 @@ abstract final class AppIcons {
   static const plus = '<path d="M12 5v14M5 12h14"/>';
   static const minus = '<path d="M5 12h14"/>';
   static const check = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  static const filter =
+      '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
+  static const refresh =
+      '<path d="M20 11a8 8 0 10-2 6"/><path d="M20 5v6h-6"/>';
   static const edit = '<path d="M4 20h4L19 9l-4-4L4 16z"/>';
   static const trash =
       '<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';
