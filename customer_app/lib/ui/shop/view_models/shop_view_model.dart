@@ -14,13 +14,18 @@ class ShopViewModel extends LoadViewModel<ShopData> {
 
   final StoreRepository _storeRepository;
 
-  StoreSection? _section; // All이면 null
+  // 거르는 조건은 한 번에 하나. 구분 칩(_section)이나 시트에서 고른 업종(_categoryIds)
+  // 둘 다 비어 있으면 All
+  StoreSection? _section;
+  Set<int> _categoryIds = {};
 
   StoreSection? get section => _section;
 
+  Set<int> get categoryIds => _categoryIds;
+
   List<StoreCategory> get categories => data?.categories ?? [];
 
-  bool get filtering => _section != null;
+  bool get filtering => _section != null || _categoryIds.isNotEmpty;
 
   // 보여 줄 가게. 불러오기 전에는 null
   List<StoreSummary>? get stores {
@@ -35,14 +40,24 @@ class ShopViewModel extends LoadViewModel<ShopData> {
   }
 
   // 거를 때 남길 업종
-  Set<int> get _filterIds => {
-    for (final category in categories)
-      if (category.section == _section) category.id,
-  };
+  Set<int> get _filterIds => _section == null
+      ? _categoryIds
+      : {
+          for (final category in categories)
+            if (category.section == _section) category.id,
+        };
 
-  // All·FOOD·LIFE 칩
+  // All·FOOD·LIFE 칩. 시트에서 고른 업종은 비운다
   void selectSection(StoreSection? section) {
     _section = section;
+    _categoryIds = {};
+    notifyListeners();
+  }
+
+  // 업종 선택 시트의 적용하기. 하나도 안 골랐으면 All
+  void applyCategories(Set<int> ids) {
+    _section = null;
+    _categoryIds = ids;
     notifyListeners();
   }
 

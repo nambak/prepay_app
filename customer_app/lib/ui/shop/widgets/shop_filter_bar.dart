@@ -1,31 +1,67 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/store.dart';
+import '../../core/icons.dart';
 import '../../core/tokens.dart';
 
-// 가게찾기의 업종 칩 줄. 고른 칩이 눌린 모양
+// 가게찾기의 업종 필터 버튼과 칩 줄
+// 시트에서 업종을 골라 적용하면 칩 대신 필터 버튼이 눌린 모양
 class ShopFilterBar extends StatelessWidget {
-  const new({super.key, required this.section, required this.onSectionChanged});
+  const new({
+    super.key,
+    required this.section,
+    required this.categoryCount,
+    required this.onSectionChanged,
+    required this.onFilterPressed,
+  });
 
   final StoreSection? section; // All이면 null
+  final int categoryCount; // 시트에서 적용한 업종 수
   final ValueChanged<StoreSection?> onSectionChanged;
+  final VoidCallback onFilterPressed;
 
   @override
   Widget build(BuildContext context) {
+    final filtered = categoryCount > 0;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 12, 0),
-      child: Wrap(
-        spacing: 6,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
         children: [
-          for (final (value, label) in [
-            (null, 'All'),
-            for (final section in StoreSection.values) (section, section.label),
-          ])
-            _SectionChip(
-              label,
-              selected: value == section,
-              onPressed: () => onSectionChanged(value),
+          IconButton(
+            onPressed: onFilterPressed,
+            tooltip: filtered ? '업종 필터, $categoryCount개 선택됨' : '업종 필터',
+            style: IconButton.styleFrom(
+              backgroundColor: filtered
+                  ? AppColors.textPrimary
+                  : AppColors.surface,
+              fixedSize: Size.square(AppSize.touchTarget),
             ),
+            icon: SvgIcon(
+              AppIcons.filter,
+              size: 20,
+              color: filtered ? AppColors.surface : AppColors.textPrimary,
+            ),
+          ),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              children: [
+                for (final (value, label) in [
+                  (null, 'All'),
+                  for (final section in StoreSection.values)
+                    (section, section.label),
+                ])
+                  _SectionChip(
+                    label,
+                    selected: !filtered && value == section,
+                    onPressed: () => onSectionChanged(value),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

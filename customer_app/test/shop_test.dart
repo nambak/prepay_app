@@ -8,6 +8,7 @@ import 'package:prepay_app/domain/models/store.dart';
 import 'package:prepay_app/ui/core/theme.dart';
 import 'package:prepay_app/ui/shop/view_models/shop_view_model.dart';
 import 'package:prepay_app/ui/shop/view_models/store_view_model.dart';
+import 'package:prepay_app/ui/shop/widgets/category_sheet.dart';
 import 'package:prepay_app/ui/shop/widgets/shop_filter_bar.dart';
 import 'package:prepay_app/ui/shop/widgets/shop_screen.dart';
 import 'package:prepay_app/ui/shop/widgets/store_row.dart';
@@ -113,6 +114,16 @@ Future<void> _pumpShop(
 // 칩 줄의 칩
 Finder _chip(String label) =>
     find.descendant(of: find.byType(ShopFilterBar), matching: find.text(label));
+
+// 가게찾기의 업종 필터 버튼
+final _filterButton = find.descendant(
+  of: find.byType(ShopFilterBar),
+  matching: find.byType(IconButton),
+);
+
+// 업종 선택 시트 안의 글자
+Finder _inSheet(String text) =>
+    find.descendant(of: find.byType(CategorySheet), matching: find.text(text));
 
 // 칩의 눌림 상태
 Matcher _selected(bool selected) =>
@@ -230,5 +241,91 @@ void main() {
         ('한식', StoreSection.food),
       ],
     );
+  });
+
+  testWidgets('시트에서 업종을 골라 적용하면 그 업종의 가게만 보이고, 칩 대신 필터 버튼이 눌린다', (
+    tester,
+  ) async {
+    await _pumpShop(tester);
+
+    await _tap(tester, _filterButton);
+    expect(find.text('업종 선택'), findsOneWidget);
+    // 처음에는 FOOD 탭, 업종은 두 탭에 걸쳐 고른다
+    await _tap(tester, _inSheet('카페'));
+    await _tap(tester, _inSheet('LIFE'));
+    await _tap(tester, _inSheet('꽃집'));
+    await _tap(tester, _inSheet('2개 적용하기'));
+
+    expect(find.byType(CategorySheet), findsNothing);
+    expect(_storeNames(tester), ['하루카페2', '봄꽃집']);
+    expect(find.byTooltip('업종 필터, 2개 선택됨'), findsOneWidget);
+    for (final label in ['All', 'FOOD', 'LIFE']) {
+      expect(tester.getSemantics(_chip(label)), _selected(false));
+    }
+  });
+
+  testWidgets('적용하지 않고 시트를 닫으면 적용한 업종이 그대로다', (tester) async {
+    await _pumpShop(tester);
+    await _tap(tester, _filterButton);
+    await _tap(tester, _inSheet('카페'));
+    await _tap(tester, _inSheet('1개 적용하기'));
+
+    await _tap(tester, _filterButton);
+    await _tap(tester, _inSheet('카페'));
+    await tester.tapAt(Offset(195, 100)); // 시트 위 어두운 곳
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategorySheet), findsNothing);
+    expect(_storeNames(tester), ['하루카페2']);
+    expect(find.byTooltip('업종 필터, 1개 선택됨'), findsOneWidget);
+    // 다시 열어도 적용한 업종이 골라져 있다
+    await _tap(tester, _filterButton);
+    expect(tester.getSemantics(_inSheet('카페')), _selected(true));
+  });
+
+  testWidgets('시트는 적용한 업종을 고른 채로 열리고, 초기화하고 적용하면 모든 가게가 보인다', (tester) async {
+    await _pumpShop(tester);
+    await _tap(tester, _filterButton);
+    await _tap(tester, _inSheet('카페'));
+    await _tap(tester, _inSheet('1개 적용하기'));
+    expect(_storeNames(tester), ['하루카페2']);
+
+    await _tap(tester, _filterButton);
+    expect(tester.getSemantics(_inSheet('카페')), _selected(true));
+    await _tap(tester, _inSheet('초기화'));
+    await _tap(tester, _inSheet('적용하기'));
+
+    expect(_storeNames(tester), ['하루카페2', '아침베이커리', '봄꽃집']);
+    expect(tester.getSemantics(_chip('All')), _selected(true));
+  });
+
+  testWidgets('업종을 적용한 뒤 FOOD 칩을 누르면 고른 업종이 비워진다', (tester) async {
+    await _pumpShop(tester);
+    await _tap(tester, _filterButton);
+    await _tap(tester, _inSheet('LIFE'));
+    await _tap(tester, _inSheet('꽃집'));
+    await _tap(tester, _inSheet('1개 적용하기'));
+
+    await _tap(tester, _chip('FOOD'));
+
+    expect(_storeNames(tester), ['하루카페2', '아침베이커리']);
+    expect(find.byTooltip('업종 필터'), findsOneWidget);
+  });
+
+  testWidgets('LIFE 칩이 눌려 있으면 시트가 LIFE 탭으로 열리고, 적용하면 칩이 풀린다', (tester) async {
+    await _pumpShop(tester);
+    await _tap(tester, _chip('LIFE'));
+
+    await _tap(tester, _filterButton);
+
+    expect(_inSheet('꽃집'), findsOneWidget);
+    expect(_inSheet('카페'), findsNothing);
+
+    // 시트에서 적용하면 LIFE 칩 대신 고른 업종으로 거른다
+    await _tap(tester, _inSheet('FOOD'));
+    await _tap(tester, _inSheet('카페'));
+    await _tap(tester, _inSheet('1개 적용하기'));
+    expect(_storeNames(tester), ['하루카페2']);
+    expect(tester.getSemantics(_chip('LIFE')), _selected(false));
   });
 }
