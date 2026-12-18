@@ -39,9 +39,14 @@ class _StoreScreenState extends State<StoreScreen> {
   // 충전 상품 선택을 바로 띄울 차례인지. 한 번 띄우면 다시 띄우지 않는다
   late bool _chargePending = widget.openCharge;
 
+  // 대표 사진 자리가 앱바 밑으로 다 들어갔는지. 들어가면 앱바가 흰색이 되고 가게 이름이 나온다
+  final _scroll = ScrollController();
+  var _collapsed = false;
+
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_updateCollapsed);
     viewModel.addListener(_openChargeWhenLoaded);
     // 화면을 열기 전에 다 불러왔으면 첫 프레임을 그린 뒤 띄운다
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -52,7 +57,14 @@ class _StoreScreenState extends State<StoreScreen> {
   @override
   void dispose() {
     viewModel.removeListener(_openChargeWhenLoaded);
+    _scroll.dispose();
     super.dispose();
+  }
+
+  void _updateCollapsed() {
+    final appBarBottom = MediaQuery.paddingOf(context).top + kToolbarHeight;
+    final collapsed = _scroll.offset > StoreHero.height - appBarBottom;
+    if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
   }
 
   // 불러오기에 실패하면 기다렸다가, 다시 불러와서 성공하면 띄운다
@@ -85,12 +97,19 @@ class _StoreScreenState extends State<StoreScreen> {
       // 대표 사진 자리가 화면 맨 위까지 올라가고, 뒤로 버튼은 그 위에 떠 있다.
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: _collapsed ? AppColors.surface : Colors.transparent,
         scrolledUnderElevation: 0,
-        // 배경이 투명하면 상태 표시줄 글자가 흰색이 돼서, 밝은 대표 사진 자리 위에서 보이게 어둡게 둔다.
+        // 배경이 투명하면 상태 표시줄 글자가 흰색이 돼서, 밝은 대표 사진 자리 위에서 보이게 어둡게 둔다
         systemOverlayStyle: SystemUiOverlayStyle.dark,
+        centerTitle: true,
+        title: _collapsed
+            ? Text(viewModel.store?.name ?? '', style: AppText.cardTitle)
+            : null,
+        // 대표 사진 자리 위에서는 흰 동그라미에 담는다
         leading: BackButton(
-          style: IconButton.styleFrom(backgroundColor: AppColors.surface),
+          style: _collapsed
+              ? null
+              : IconButton.styleFrom(backgroundColor: AppColors.surface),
         ),
       ),
       body: ListenableBuilder(
@@ -103,6 +122,7 @@ class _StoreScreenState extends State<StoreScreen> {
                 : Center(child: CircularProgressIndicator());
           }
           return ListView(
+            controller: _scroll,
             padding: EdgeInsets.only(
               bottom: MediaQuery.paddingOf(context).bottom + 24,
             ),

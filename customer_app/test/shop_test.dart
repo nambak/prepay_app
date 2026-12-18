@@ -6,6 +6,7 @@ import 'package:prepay_app/data/repositories/store_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
 import 'package:prepay_app/domain/models/store.dart';
 import 'package:prepay_app/ui/core/theme.dart';
+import 'package:prepay_app/ui/core/tokens.dart';
 import 'package:prepay_app/ui/shop/view_models/shop_view_model.dart';
 import 'package:prepay_app/ui/shop/view_models/store_view_model.dart';
 import 'package:prepay_app/ui/shop/widgets/category_sheet.dart';
@@ -154,6 +155,22 @@ Future<void> _pumpStore(
   await tester.pumpAndSettle();
 }
 
+// 가게 상세 앱바와 그 안의 가게 이름
+AppBar _appBar(WidgetTester tester) => tester.widget(find.byType(AppBar));
+final _appBarTitle = find.descendant(
+  of: find.byType(AppBar),
+  matching: find.text('하루카페2'),
+);
+
+// 가게 상세 목록을 맨 위에서 offset만큼 내린 자리로 옮긴다
+Future<void> _scrollStoreTo(WidgetTester tester, double offset) async {
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(offset);
+  await tester.pump();
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
@@ -209,6 +226,30 @@ void main() {
 
     // 그냥 열면 충전 상품 선택을 띄우지 않는다
     expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('대표 사진 자리를 지나게 내리면 앱바가 흰색이 되고 가게 이름이 나온다', (tester) async {
+    usePhoneSize(tester);
+    tester.view.padding = FakeViewPadding(top: 50); // 상태 표시줄
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning(_storeJson),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel);
+    expect(_appBarTitle, findsNothing);
+    expect(_appBar(tester).backgroundColor, Colors.transparent);
+
+    // 대표 사진 자리(280)에서 상태 표시줄(50)과 앱바(56)를 뺀 174를 지나면 바뀐다
+    await _scrollStoreTo(tester, 150);
+    expect(_appBarTitle, findsNothing);
+
+    await _scrollStoreTo(tester, 200);
+    expect(_appBarTitle, findsOneWidget);
+    expect(_appBar(tester).backgroundColor, AppColors.surface);
+
+    await _scrollStoreTo(tester, 0);
+    expect(_appBarTitle, findsNothing);
+    expect(_appBar(tester).backgroundColor, Colors.transparent);
   });
 
   testWidgets('충전 상품 선택을 바로 열게 하면 가게를 불러온 뒤 한 번만 띄운다', (tester) async {

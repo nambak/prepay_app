@@ -8,12 +8,14 @@ import '../../core/widgets/store_thumb.dart';
 class StoreHero extends StatelessWidget {
   const new(this.kind, {super.key});
 
+  static const height = 280.0;
+
   final StoreKind kind;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 280,
+      height: height,
       color: kind.tone.bg,
       alignment: Alignment.center,
       child: SvgIcon(kind.icon, size: 96, color: kind.tone.fg, strokeWidth: 1),
