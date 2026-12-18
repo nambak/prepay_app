@@ -46,7 +46,7 @@ void main() {
     expect(find.textContaining('D-'), findsOneWidget);
   });
 
-  testWidgets('충전을 누르면 가게 상세로 간다', (tester) async {
+  testWidgets('충전을 누르면 가게 상세를 충전 상품 선택과 함께 연다', (tester) async {
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -62,7 +62,8 @@ void main() {
         ),
         GoRoute(
           path: '/shop/:id',
-          builder: (_, state) => Text('가게 ${state.pathParameters['id']}'),
+          builder: (_, state) =>
+              Text('가게 ${state.pathParameters['id']} ${state.uri.query}'),
         ),
       ],
     );
@@ -74,6 +75,6 @@ void main() {
     await tester.tap(find.text('충전'));
     await tester.pumpAndSettle();
 
-    expect(find.text('가게 2'), findsOneWidget);
+    expect(find.text('가게 2 charge=1'), findsOneWidget);
   });
 }

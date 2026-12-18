@@ -12,7 +12,9 @@ abstract final class Routes {
   static const settings = '/my/settings';
   static const withdraw = '/my/withdraw';
 
-  static String store(int id) => '/shop/$id';
+  // 가게 상세. charge면 충전 상품 선택을 바로 띄운다
+  static String store(int id, {bool charge = false}) =>
+      charge ? '/shop/$id?charge=1' : '/shop/$id';
 
   static String charge(int storeId) => '/shop/$storeId/charge';
 

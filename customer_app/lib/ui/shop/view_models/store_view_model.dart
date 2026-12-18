@@ -3,7 +3,7 @@ import '../../../domain/models/charge.dart';
 import '../../../domain/models/store.dart';
 import '../../core/load_view_model.dart';
 
-// 가가 상세. 충전 상품마다 고른 수량은 가게 상세와 충전 상품 선택이 함께 쓴다.
+// 가게 상세. 충전 상품마다 고른 수량은 가게 상세와 충전 상품 선택이 함께 쓴다.
 class StoreViewModel extends LoadViewModel<StoreDetail> {
   new({required this._storeRepository, required this.storeId});
 

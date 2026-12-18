@@ -6,6 +6,7 @@ import 'package:prepay_app/data/repositories/store_repository.dart';
 import 'package:prepay_app/data/services/api_client.dart';
 import 'package:prepay_app/domain/models/store.dart';
 import 'package:prepay_app/ui/core/theme.dart';
+import 'package:prepay_app/ui/core/tokens.dart';
 import 'package:prepay_app/ui/shop/view_models/shop_view_model.dart';
 import 'package:prepay_app/ui/shop/view_models/store_view_model.dart';
 import 'package:prepay_app/ui/shop/widgets/category_sheet.dart';
@@ -135,6 +136,41 @@ List<String> _storeNames(WidgetTester tester) => [
     row.store.name,
 ];
 
+// 가게 상세
+Future<void> _pumpStore(
+  WidgetTester tester,
+  StoreViewModel viewModel, {
+  bool openCharge = false,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: appTheme,
+      home: StoreScreen(
+        viewModel: viewModel,
+        savedRepository: _savedRepository(),
+        openCharge: openCharge,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+// 가게 상세 앱바와 그 안의 가게 이름
+AppBar _appBar(WidgetTester tester) => tester.widget(find.byType(AppBar));
+final _appBarTitle = find.descendant(
+  of: find.byType(AppBar),
+  matching: find.text('하루카페2'),
+);
+
+// 가게 상세 목록을 맨 위에서 offset만큼 내린 자리로 옮긴다
+Future<void> _scrollStoreTo(WidgetTester tester, double offset) async {
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(offset);
+  await tester.pump();
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
@@ -187,6 +223,107 @@ void main() {
     await tester.tap(find.text('복사'));
     await tester.pump();
     expect(find.text('주소를 복사했어요'), findsOneWidget);
+
+    // 그냥 열면 충전 상품 선택을 띄우지 않는다
+    expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('대표 사진 자리를 지나게 내리면 앱바가 흰색이 되고 가게 이름이 나온다', (tester) async {
+    usePhoneSize(tester);
+    tester.view.padding = FakeViewPadding(top: 50); // 상태 표시줄
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning(_storeJson),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel);
+    expect(_appBarTitle, findsNothing);
+    expect(_appBar(tester).backgroundColor, Colors.transparent);
+
+    // 대표 사진 자리(280)에서 상태 표시줄(50)과 앱바(56)를 뺀 174를 지나면 바뀐다
+    await _scrollStoreTo(tester, 150);
+    expect(_appBarTitle, findsNothing);
+
+    await _scrollStoreTo(tester, 200);
+    expect(_appBarTitle, findsOneWidget);
+    expect(_appBar(tester).backgroundColor, AppColors.surface);
+
+    await _scrollStoreTo(tester, 0);
+    expect(_appBarTitle, findsNothing);
+    expect(_appBar(tester).backgroundColor, Colors.transparent);
+  });
+
+  testWidgets('화면을 돌려 상태 표시줄 높이가 바뀌면 앱바를 다시 맞춘다', (tester) async {
+    usePhoneSize(tester);
+    tester.view.padding = FakeViewPadding(top: 50); // 상태 표시줄
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning(_storeJson),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel);
+    await _scrollStoreTo(tester, 200);
+    expect(_appBarTitle, findsOneWidget);
+
+    // 가로로 돌려 상태 표시줄이 없어지면 바뀌는 자리가 224로 밀려 200에서는 대표 사진 자리가 다시 보인다
+    tester.view.padding = FakeViewPadding.zero;
+    await tester.pump();
+    expect(_appBarTitle, findsNothing);
+    expect(_appBar(tester).backgroundColor, Colors.transparent);
+  });
+
+  testWidgets('충전 상품 선택을 바로 열게 하면 가게를 불러온 뒤 한 번만 띄운다', (tester) async {
+    usePhoneSize(tester);
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning(_storeJson),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel, openCharge: true);
+
+    expect(find.text('충전 상품 선택'), findsOneWidget);
+    expect(find.text('47,500원 결제하기'), findsOneWidget);
+
+    // 닫으면 가게 상세가 남고, 다시 불러와도 또 띄우지 않는다
+    await _tap(tester, find.byTooltip('닫기'));
+    expect(find.text('충전 상품 선택'), findsNothing);
+    expect(find.text('50,000P 충전하기'), findsOneWidget);
+    await viewModel.load();
+    await tester.pumpAndSettle();
+    expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('충전 상품이 없는 가게는 바로 열게 해도 띄우지 않는다', (tester) async {
+    usePhoneSize(tester);
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning({
+        ..._storeJson,
+        'charge_products': [],
+      }),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel, openCharge: true);
+
+    expect(find.text('브런치 카페'), findsOneWidget);
+    expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('불러오지 못했다가 다시 불러오면 그때 충전 상품 선택을 띄운다', (tester) async {
+    usePhoneSize(tester);
+    var calls = 0;
+    final viewModel = StoreViewModel(
+      storeRepository: StoreRepository(
+        apiClient: mockApiClient(
+          (_) async => ++calls == 1
+              ? jsonResponse({'message': '오류'}, 500)
+              : jsonResponse(_storeJson),
+        ),
+      ),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel, openCharge: true);
+    expect(find.text('충전 상품 선택'), findsNothing);
+
+    await _tap(tester, find.text('다시 불러오기'));
+
+    expect(find.text('충전 상품 선택'), findsOneWidget);
   });
 
   test('앱이 모르는 아이콘 묶음은 일반 가게로 본다', () {
