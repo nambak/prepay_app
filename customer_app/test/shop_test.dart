@@ -252,6 +252,24 @@ void main() {
     expect(_appBar(tester).backgroundColor, Colors.transparent);
   });
 
+  testWidgets('화면을 돌려 상태 표시줄 높이가 바뀌면 앱바를 다시 맞춘다', (tester) async {
+    usePhoneSize(tester);
+    tester.view.padding = FakeViewPadding(top: 50); // 상태 표시줄
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning(_storeJson),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel);
+    await _scrollStoreTo(tester, 200);
+    expect(_appBarTitle, findsOneWidget);
+
+    // 가로로 돌려 상태 표시줄이 없어지면 바뀌는 자리가 224로 밀려 200에서는 대표 사진 자리가 다시 보인다
+    tester.view.padding = FakeViewPadding.zero;
+    await tester.pump();
+    expect(_appBarTitle, findsNothing);
+    expect(_appBar(tester).backgroundColor, Colors.transparent);
+  });
+
   testWidgets('충전 상품 선택을 바로 열게 하면 가게를 불러온 뒤 한 번만 띄운다', (tester) async {
     usePhoneSize(tester);
     final viewModel = StoreViewModel(
