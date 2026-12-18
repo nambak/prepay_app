@@ -118,10 +118,11 @@ class StoreCard extends StatelessWidget {
               ),
               Expanded(
                 flex: 2,
-                // 충전 상품은 가게 상세에서 고른다
+                // 가게 상세를 열고 그 위에 충전 상품 선택을 띄운다
                 child: _CardButton(
                   '충전',
-                  onPressed: () => context.push(Routes.store(store.id)),
+                  onPressed: () =>
+                      context.push(Routes.store(store.id, charge: true)),
                 ),
               ),
               Expanded(flex: 2, child: _CardButton('공유', onPressed: () {})),

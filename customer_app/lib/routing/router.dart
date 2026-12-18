@@ -141,6 +141,7 @@ final router = GoRouter(
             builder: (viewModel) => StoreScreen(
               viewModel: viewModel,
               savedRepository: _savedRepository,
+              openCharge: state.uri.queryParameters['charge'] == '1',
             ),
           ),
           routes: [

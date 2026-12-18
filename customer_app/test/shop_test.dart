@@ -135,6 +135,25 @@ List<String> _storeNames(WidgetTester tester) => [
     row.store.name,
 ];
 
+// 가게 상세
+Future<void> _pumpStore(
+  WidgetTester tester,
+  StoreViewModel viewModel, {
+  bool openCharge = false,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: appTheme,
+      home: StoreScreen(
+        viewModel: viewModel,
+        savedRepository: _savedRepository(),
+        openCharge: openCharge,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
@@ -187,6 +206,65 @@ void main() {
     await tester.tap(find.text('복사'));
     await tester.pump();
     expect(find.text('주소를 복사했어요'), findsOneWidget);
+
+    // 그냥 열면 충전 상품 선택을 띄우지 않는다
+    expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('충전 상품 선택을 바로 열게 하면 가게를 불러온 뒤 한 번만 띄운다', (tester) async {
+    usePhoneSize(tester);
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning(_storeJson),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel, openCharge: true);
+
+    expect(find.text('충전 상품 선택'), findsOneWidget);
+    expect(find.text('47,500원 결제하기'), findsOneWidget);
+
+    // 닫으면 가게 상세가 남고, 다시 불러와도 또 띄우지 않는다
+    await _tap(tester, find.byTooltip('닫기'));
+    expect(find.text('충전 상품 선택'), findsNothing);
+    expect(find.text('50,000P 충전하기'), findsOneWidget);
+    await viewModel.load();
+    await tester.pumpAndSettle();
+    expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('충전 상품이 없는 가게는 바로 열게 해도 띄우지 않는다', (tester) async {
+    usePhoneSize(tester);
+    final viewModel = StoreViewModel(
+      storeRepository: _repositoryReturning({
+        ..._storeJson,
+        'charge_products': [],
+      }),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel, openCharge: true);
+
+    expect(find.text('브런치 카페'), findsOneWidget);
+    expect(find.text('충전 상품 선택'), findsNothing);
+  });
+
+  testWidgets('불러오지 못했다가 다시 불러오면 그때 충전 상품 선택을 띄운다', (tester) async {
+    usePhoneSize(tester);
+    var calls = 0;
+    final viewModel = StoreViewModel(
+      storeRepository: StoreRepository(
+        apiClient: mockApiClient(
+          (_) async => ++calls == 1
+              ? jsonResponse({'message': '오류'}, 500)
+              : jsonResponse(_storeJson),
+        ),
+      ),
+      storeId: 2,
+    )..load();
+    await _pumpStore(tester, viewModel, openCharge: true);
+    expect(find.text('충전 상품 선택'), findsNothing);
+
+    await _tap(tester, find.text('다시 불러오기'));
+
+    expect(find.text('충전 상품 선택'), findsOneWidget);
   });
 
   test('앱이 모르는 아이콘 묶음은 일반 가게로 본다', () {
