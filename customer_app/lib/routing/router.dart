@@ -9,6 +9,7 @@ import '../data/services/api_client.dart';
 import '../domain/models/charge.dart';
 import '../domain/models/point_history.dart';
 import '../domain/models/point_use.dart';
+import '../domain/models/store.dart';
 import '../ui/account/view_models/login_view_model.dart';
 import '../ui/account/widgets/login_screen.dart';
 import '../ui/charge/view_models/charge_view_model.dart';
@@ -122,7 +123,12 @@ final router = GoRouter(
         create: () {
           // 북마크가 있는 화면을 열 때 저장 상태를 받는다. 받은 적이 있으면 다시 받지 않는다
           _savedRepository.ensureLoaded();
-          return ShopViewModel(storeRepository: _storeRepository)..load();
+          return ShopViewModel(
+            storeRepository: _storeRepository,
+            // 모르는 묶음이 오면 거르지 않는다
+            kind: StoreKind.values
+                .asNameMap()[state.uri.queryParameters['kind']],
+          )..load();
         },
         builder: (viewModel) =>
             ShopScreen(viewModel: viewModel, savedRepository: _savedRepository),

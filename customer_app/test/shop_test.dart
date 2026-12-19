@@ -46,11 +46,11 @@ const _flower = {
 // 서버 StoreCategoryController와 같은 모양(가나다 순). 한식에는 가게가 없다
 const _categoriesJson = {
   'categories': [
-    {'id': 1, 'name': '꽃집', 'section': 'life'},
-    {'id': 2, 'name': '디저트·베이커리', 'section': 'food'},
-    {'id': 3, 'name': '반려동물', 'section': 'pet'}, // 앱이 모르는 구분
-    {'id': 4, 'name': '카페', 'section': 'food'},
-    {'id': 5, 'name': '한식', 'section': 'food'},
+    {'id': 1, 'name': '꽃집', 'kind': 'shop', 'section': 'life'},
+    {'id': 2, 'name': '디저트·베이커리', 'kind': 'bakery', 'section': 'food'},
+    {'id': 3, 'name': '반려동물', 'kind': 'shop', 'section': 'pet'}, // 앱이 모르는 구분
+    {'id': 4, 'name': '카페', 'kind': 'cafe', 'section': 'food'},
+    {'id': 5, 'name': '한식', 'kind': 'food', 'section': 'food'},
   ],
 };
 
@@ -92,11 +92,12 @@ SavedRepository _savedRepository() {
   );
 }
 
-// 가게찾기를 시안과 같은 390x844 화면에 띄운다
+// 가게찾기를 시안과 같은 390x844 화면에 띄운다. kind는 홈의 업종 바로가기로 열 때
 Future<void> _pumpShop(
-  WidgetTester tester, [
+  WidgetTester tester, {
   StoreRepository? repository,
-]) async {
+  StoreKind? kind,
+}) async {
   usePhoneSize(tester);
   await tester.pumpWidget(
     MaterialApp(
@@ -104,6 +105,7 @@ Future<void> _pumpShop(
       home: ShopScreen(
         viewModel: ShopViewModel(
           storeRepository: repository ?? _shopRepository(),
+          kind: kind,
         )..load(),
         savedRepository: _savedRepository(),
       ),
@@ -350,7 +352,7 @@ void main() {
   });
 
   testWidgets('거른 결과가 없으면 조건에 맞는 가게가 없다고 알려 준다', (tester) async {
-    await _pumpShop(tester, _shopRepository(stores: [_cafe]));
+    await _pumpShop(tester, repository: _shopRepository(stores: [_cafe]));
 
     await _tap(tester, _chip('LIFE'));
 
@@ -359,25 +361,37 @@ void main() {
   });
 
   testWidgets('업종 목록을 불러오지 못하면 다시 불러오기 버튼을 보여 준다', (tester) async {
-    await _pumpShop(tester, _shopRepository(categoriesStatus: 500));
+    await _pumpShop(tester, repository: _shopRepository(categoriesStatus: 500));
 
     expect(find.text('가게를 불러오지 못했어요'), findsOneWidget);
     expect(find.text('다시 불러오기'), findsOneWidget);
     expect(find.byType(StoreRow), findsNothing);
   });
 
-  test('업종 목록은 받은 순서대로 읽고, 앱이 모르는 구분의 업종은 뺀다', () async {
+  test('업종 목록은 받은 순서대로 구분·아이콘 묶음과 함께 읽고, 앱이 모르는 구분의 업종은 뺀다', () async {
     final categories = await _shopRepository().getCategories();
 
     expect(
-      [for (final category in categories) (category.name, category.section)],
       [
-        ('꽃집', StoreSection.life),
-        ('디저트·베이커리', StoreSection.food),
-        ('카페', StoreSection.food),
-        ('한식', StoreSection.food),
+        for (final category in categories)
+          (category.name, category.section, category.kind),
+      ],
+      [
+        ('꽃집', StoreSection.life, StoreKind.shop),
+        ('디저트·베이커리', StoreSection.food, StoreKind.bakery),
+        ('카페', StoreSection.food, StoreKind.cafe),
+        ('한식', StoreSection.food, StoreKind.food),
       ],
     );
+  });
+
+  testWidgets('아이콘 묶음으로 열면 그 묶음의 업종을 골라 둔 채로 보여 준다', (tester) async {
+    await _pumpShop(tester, kind: StoreKind.cafe);
+
+    expect(_storeNames(tester), ['하루카페2']);
+    expect(find.byTooltip('업종 필터, 1개 선택됨'), findsOneWidget);
+    await _tap(tester, _filterButton);
+    expect(tester.getSemantics(_inSheet('카페')), _selected(true));
   });
 
   testWidgets('시트에서 업종을 골라 적용하면 그 업종의 가게만 보이고, 칩 대신 필터 버튼이 눌린다', (

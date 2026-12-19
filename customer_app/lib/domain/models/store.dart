@@ -27,10 +27,16 @@ enum StoreSection {
 
 // 업종
 class StoreCategory {
-  const new({required this.id, required this.name, required this.section});
+  const new({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.section,
+  });
 
   final int id;
   final String name;
+  final StoreKind kind; // 아이콘 묶음. 홈의 업종 바로가기로 거를 때 쓴다
   final StoreSection section;
 }
 

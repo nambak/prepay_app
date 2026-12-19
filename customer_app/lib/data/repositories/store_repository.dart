@@ -64,6 +64,7 @@ StoreCategory? _categoryFromJson(JsonMap json) {
   return StoreCategory(
     id: json['id'] as int,
     name: json['name'] as String,
+    kind: StoreKind.fromName(json['kind']),
     section: section,
   );
 }
