@@ -15,9 +15,9 @@ import '../ui/account/widgets/login_screen.dart';
 import '../ui/charge/view_models/charge_view_model.dart';
 import '../ui/charge/widgets/charge_screen.dart';
 import '../ui/core/format.dart';
-import '../ui/core/widgets/app_tab_bar.dart';
-import '../ui/core/widgets/coming_soon_screen.dart';
 import '../ui/core/widgets/view_model_scope.dart';
+import '../ui/home/view_models/home_view_model.dart';
+import '../ui/home/widgets/home_screen.dart';
 import '../ui/my/view_models/withdraw_view_model.dart';
 import '../ui/my/widgets/my_screen.dart';
 import '../ui/my/widgets/settings_screen.dart';
@@ -67,6 +67,21 @@ final router = GoRouter(
       path: Routes.login,
       builder: (context, state) => LoginScreen(
         viewModel: LoginViewModel(authRepository: authRepository),
+      ),
+    ),
+    GoRoute(
+      path: Routes.home,
+      builder: (context, state) => ViewModelScope(
+        create: () {
+          _savedRepository.ensureLoaded();
+          return HomeViewModel(
+            authRepository: authRepository,
+            pointRepository: _pointRepository,
+            storeRepository: _storeRepository,
+          )..load();
+        },
+        builder: (viewModel) =>
+            HomeScreen(viewModel: viewModel, savedRepository: _savedRepository),
       ),
     ),
     GoRoute(
@@ -198,12 +213,6 @@ final router = GoRouter(
         ),
       ],
     ),
-    // 아직 화면이 없는 탭. 화면을 만들면 목록에서 빼고 GoRoute를 따로 둔다.
-    for (final tab in [AppTab.home])
-      GoRoute(
-        path: tab.path,
-        builder: (context, state) => ComingSoonScreen(tab: tab),
-      ),
   ],
 );
 

@@ -1,12 +1,16 @@
 import 'dart:math';
 
-// 업종 아이콘 묶음. 썸네일의 아이콘과 색을 정한다. 업종 이름은 서버가 준다
+// 업종 아이콘 묶음. 썸네일의 아이콘과 색, 홈의 업종 바로가기를 정한다. 업종 이름은 서버가 준다
 enum StoreKind {
-  cafe,
-  food,
-  bakery,
-  beauty,
-  shop;
+  cafe('카페'),
+  food('음식점'),
+  bakery('베이커리'),
+  beauty('뷰티'),
+  shop('일반 가게');
+
+  const new(this.label);
+
+  final String label; // 홈의 업종 바로가기 이름. 서버 StoreKind의 이름과 같다
 
   // 앱이 모르는 아이콘 묶음이 오면 일반 가게로 보여준다
   static StoreKind fromName(Object? name) => values.asNameMap()[name] ?? shop;

@@ -1,4 +1,5 @@
 import '../domain/models/point_history.dart';
+import '../domain/models/store.dart';
 
 abstract final class Routes {
   static const login = '/login';
@@ -11,6 +12,9 @@ abstract final class Routes {
   static const my = '/my';
   static const settings = '/my/settings';
   static const withdraw = '/my/withdraw';
+
+  // 가게찾기를 그 아이콘 묶음의 업종으로 걸러서 연다
+  static String shopOf(StoreKind kind) => '$shop?kind=${kind.name}';
 
   // 가게 상세. charge면 충전 상품 선택을 바로 띄운다
   static String store(int id, {bool charge = false}) =>
