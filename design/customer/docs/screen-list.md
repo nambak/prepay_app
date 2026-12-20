@@ -99,12 +99,12 @@
 
 | 번호 | 화면 | 파일 | 원본 프레임 |
 |---|---|---|---|
-| 08-01 | 그룹 목록 (세로 960px) | `screens/08-group/08-01-groups.html` | 17-1~17-4 단골모임 목록(순서 편집, 비활동) |
+| 08-01 | 그룹 목록 (세로 1160px) | `screens/08-group/08-01-groups.html` | 17-1~17-4 단골모임 목록(순서 편집, 비활동) |
 | 08-02 | 그룹 상세 (세로 1380px) | `screens/08-group/08-02-group-detail.html` | 18-1~18-4 단골모임 상세보기 |
 | 08-03 | 그룹 전체 내역 (세로 1160px) | `screens/08-group/08-03-group-history.html` | 18-5~18-25, 19-1~21-2 모임 전체 내역·모임 가게 내역 |
 | 08-04 | 그룹 공지사항 | `screens/08-group/08-04-group-notice.html` | 22-1~22-5 모임 공지사항, 댓글 |
-| 08-05 | 그룹 설정 (세로 1180px) | `screens/08-group/08-05-group-settings.html` | 23-1~23-6 모임 설정 |
-| 08-06 | 그룹원 관리 | `screens/08-group/08-06-group-members.html` | 24-1~24-7 활동 모임원, 내보내기, 모임장 위임 |
+| 08-05 | 그룹 설정 (세로 1124px) | `screens/08-group/08-05-group-settings.html` | 23-1~23-6 모임 설정 |
+| 08-06 | 그룹원 관리 (세로 908px) | `screens/08-group/08-06-group-members.html` | 24-1~24-7 활동 모임원, 내보내기, 모임장 위임 |
 | 08-07 | 그룹 만들기 · 이름 | `screens/08-group/08-07-create-name.html` | 25-1~25-2 단골모임 만들기 이름 |
 | 08-08 | 그룹 만들기 · 관계 | `screens/08-group/08-08-create-relation.html` | 25-3~25-5 관계 선택 |
 | 08-09 | 그룹 만들기 · 초대 (세로 1100px) | `screens/08-group/08-09-create-invite.html` | 25-6~25-10 모임원 초대 |

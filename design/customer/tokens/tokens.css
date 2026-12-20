@@ -48,6 +48,13 @@
   --tone-c-bg: #ECF7EF; --tone-c-fg: #2C7445;
   --tone-d-bg: #F3EFFC; --tone-d-fg: #5E46A6;
 
+  /* 그룹 색 (그룹 만들기에서 고르는 6가지. 여섯 번째 그레이는 --toggle-off 와 같은 값이라 그걸 써요) */
+  --group-lavender: #CEC6F0;
+  --group-peach: #FFD9C2;
+  --group-mint: #BFE6CB;
+  --group-sky: #C9D8FF;
+  --group-butter: #FFE7A8;
+
   /* 글자 크기 */
   --fs-balance: 32px;        /* 잔액, Bold, 자간 -0.8px */
   --fs-title: 24px;          /* 화면 큰 제목, Bold */

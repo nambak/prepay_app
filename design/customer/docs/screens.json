@@ -576,7 +576,7 @@
     "group": "08 그룹",
     "file": "screens/08-group/08-01-groups.html",
     "w": 390,
-    "h": 960,
+    "h": 1160,
     "source": "H01_Groups.dc.html"
   },
   {
@@ -616,7 +616,7 @@
     "group": "08 그룹",
     "file": "screens/08-group/08-05-group-settings.html",
     "w": 390,
-    "h": 1180,
+    "h": 1124,
     "source": "H05_GroupSettings.dc.html"
   },
   {
@@ -626,7 +626,7 @@
     "group": "08 그룹",
     "file": "screens/08-group/08-06-group-members.html",
     "w": 390,
-    "h": 844,
+    "h": 908,
     "source": "H06_GroupMembers.dc.html"
   },
   {
