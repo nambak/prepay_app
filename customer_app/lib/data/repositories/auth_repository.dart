@@ -41,6 +41,10 @@ class AuthRepository extends ChangeNotifier {
     await _forgetToken();
   }
 
+  // 로그인한 회원의 이름. 홈의 포인트 카드에 쓴다
+  Future<String> getName() async =>
+      (await _apiClient.getUser())['name'] as String;
+
   // 탈퇴. 로그아웃과 달리 서버에서 실패하면 예외를 그대로 던지고 로그인 상태로 둔다(탈퇴가 안 됐기 때문).
   Future<void> withdraw() async {
     await _apiClient.withdraw();

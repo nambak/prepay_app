@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * 업종 목록의 한 줄. 업종 필터가 사용한다
+ * 업종 목록의 한 줄. 업종 필터와 홈의 업종 바로가기가 사용한다
  *
  * @mixin StoreCategory
  */
@@ -23,6 +23,7 @@ class StoreCategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'kind' => $this->kind,
             'section' => $this->section,
         ];
     }

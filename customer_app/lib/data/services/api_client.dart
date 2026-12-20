@@ -95,6 +95,8 @@ class ApiClient {
 
   Future<void> logout() => _post('/api/logout');
 
+  Future<JsonMap> getUser() => _get('/api/user');
+
   Future<void> withdraw() => _delete('/api/user');
 
   // ── 포인트 ──

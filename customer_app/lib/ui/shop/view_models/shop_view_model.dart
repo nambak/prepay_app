@@ -10,9 +10,12 @@ typedef ShopData = ({
 
 // 가게찾기. 가게는 받아 둔 목록에서 앱이 거른다
 class ShopViewModel extends LoadViewModel<ShopData> {
-  new({required this._storeRepository});
+  new({required this._storeRepository, this._kind});
 
   final StoreRepository _storeRepository;
+
+  // 홈의 업종 바로가기로 열면 그 아이콘 묶음. 불러오면 그 묶음의 업종을 골라 둔다
+  final StoreKind? _kind;
 
   // 거르는 조건은 한 번에 하나. 구분 칩(_section)이나 시트에서 고른 업종(_categoryIds)
   // 둘 다 비어 있으면 All
@@ -67,6 +70,12 @@ class ShopViewModel extends LoadViewModel<ShopData> {
       _storeRepository.getStores(),
       _storeRepository.getCategories(),
     ).wait;
+    if (_kind != null) {
+      _categoryIds = {
+        for (final category in categories)
+          if (category.kind == _kind) category.id,
+      };
+    }
     return (stores: stores, categories: categories);
   }
 }

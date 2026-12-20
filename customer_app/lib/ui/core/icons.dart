@@ -58,6 +58,9 @@ abstract final class AppIcons {
       '<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.4L20 18M8.6 15.6L20 6"/>';
   static const store =
       '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 016 0V8"/>';
+  // 홈의 업종 바로가기 '전체'
+  static const grid =
+      '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>';
 }
 
 // 선 아이콘. 색을 안 주면 주변 IconTheme 색을 따름

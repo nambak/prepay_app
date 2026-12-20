@@ -11,10 +11,16 @@ import 'store_row.dart';
 
 // 가게 줄 카드. 줄을 누르면 가게 상세가 열리고, 끝에 저장 버튼이 있다
 class StoreList extends StatelessWidget {
-  const new(this.stores, {super.key, required this.savedRepository});
+  const new(
+    this.stores, {
+    super.key,
+    required this.savedRepository,
+    this.ranked = false,
+  });
 
   final List<StoreSummary> stores;
   final SavedRepository savedRepository;
+  final bool ranked; // 줄 앞에 순위 숫자를 붙인다. 홈의 할인율 높은 가게
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +30,34 @@ class StoreList extends StatelessWidget {
         children: [
           for (final (index, store) in stores.indexed) ...[
             if (index > 0) Divider(height: 1, color: AppColors.borderInner),
-            StoreRow(
-              store,
-              onTap: () => context.push(Routes.store(store.id)),
-              trailing: BookmarkButton(store, savedRepository: savedRepository),
+            Row(
+              spacing: 8,
+              children: [
+                if (ranked)
+                  SizedBox(
+                    width: 22,
+                    // 화면 읽기 프로그램이 섹션 제목과 붙여 읽지 않게 따로 묶는다
+                    child: Semantics(
+                      container: true,
+                      child: Text(
+                        '${index + 1}',
+                        semanticsLabel: '${index + 1}위',
+                        textAlign: TextAlign.center,
+                        style: AppText.cardTitle,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: StoreRow(
+                    store,
+                    onTap: () => context.push(Routes.store(store.id)),
+                    trailing: BookmarkButton(
+                      store,
+                      savedRepository: savedRepository,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ],
