@@ -192,6 +192,9 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3'), findsNothing);
+    // 화면 읽기 프로그램에서는 '1위'처럼 읽힌다
+    expect(find.bySemanticsLabel('1위'), findsOneWidget);
+    expect(find.bySemanticsLabel('2위'), findsOneWidget);
   });
 
   testWidgets('보여 줄 가게가 없으면 할인율 높은 가게와 새로 들어온 가게를 숨긴다', (tester) async {

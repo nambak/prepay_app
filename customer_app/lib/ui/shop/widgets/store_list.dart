@@ -36,10 +36,15 @@ class StoreList extends StatelessWidget {
                 if (ranked)
                   SizedBox(
                     width: 22,
-                    child: Text(
-                      '${index + 1}',
-                      textAlign: TextAlign.center,
-                      style: AppText.cardTitle,
+                    // 화면 읽기 프로그램이 섹션 제목과 붙여 읽지 않게 따로 묶는다
+                    child: Semantics(
+                      container: true,
+                      child: Text(
+                        '${index + 1}',
+                        semanticsLabel: '${index + 1}위',
+                        textAlign: TextAlign.center,
+                        style: AppText.cardTitle,
+                      ),
                     ),
                   ),
                 Expanded(
