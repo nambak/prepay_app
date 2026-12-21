@@ -11,6 +11,13 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
+// 가게·리스트 경로의 id는 18자리까지의 숫자만 받는다. PostgreSQL은 'abc'나 bigint(19자리)를 넘는 수를
+// id와 비교하면 쿼리 오류(500)를 내서, 경로에서 404로 끝낸다
+Route::patterns([
+    'store' => '[0-9]{1,18}',
+    'saved_list' => '[0-9]{1,18}',
+]);
+
 // 같은 이메일 + IP로 1분에 5번까지 (AppServiceProvider의 'login', 비밀번호 무작위 대입 방지)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
