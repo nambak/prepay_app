@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -25,6 +27,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $email
  * @property Carbon|null $email_verified_at
  * @property string|null $password
+ * @property string|null $phone
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -212,10 +215,56 @@ class User extends Authenticatable
                 'email' => null,
                 'email_verified_at' => null,
                 'password' => null,
+                'phone' => null,
                 'remember_token' => null,
                 'withdrawn_at' => now(),
             ])->save();
         });
+    }
+
+    /**
+     * 전화번호로 찾기. 4자리면 뒤 4자리와 이름이 같은 회원, 아니면 전체 번호가 같은 회원
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function searchByPhone(Builder $query, string $phone, ?string $name = null): void
+    {
+        $query->when(
+            strlen($phone) === 4,
+            // 끝자리 찾기는 인덱스를 타지 못한다. 회원이 늘면 뒤 4자리 컬럼을 따로 둔다
+            fn ($users) => $users->where('phone', 'like', '%'.$phone)->where('name', $name),
+            fn ($users) => $users->where('phone', $phone),
+        );
+    }
+
+    /**
+     * 그룹원이 아닌 사람에게 보여 주는 이름. 첫 글자와 끝 글자만 남긴다(김*나, 남**수).
+     * 두 글자는 김*, 한글자는 *
+     */
+    public function maskedName(): string
+    {
+        $length = Str::length($this->name ?? '');
+
+        return Str::mask(
+            $this->name ?? '',
+            '*',
+            min(1, $length - 1),
+            max(1, $length - 2)
+        );
+    }
+
+    /**
+     * 010-1234-5678처럼 줄표를 넣은 번호. $masked면 가운데를 가린다(010-****-5678)
+     */
+    public function formattedPhone(bool $masked = false): ?string
+    {
+        $pattern = '/^(\d{3})(\d+)(\d{4})$/';
+        $replaced = $masked ? '$1-****-$3' : '$1-$2-$3';
+
+        return $this->phone === null
+            ? null
+            : preg_replace($pattern, $replaced, $this->phone);
     }
 
     /**

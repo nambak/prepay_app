@@ -8,6 +8,7 @@ use App\Http\Controllers\SavedListController;
 use App\Http\Controllers\SavedStoreController;
 use App\Http\Controllers\StoreCategoryController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\UserSearchController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // 고객차감: 고객이 입력한 금액만큼 바로 차감한다.
     Route::post('/stores/{store}/uses', PointUseController::class);
+
+    // 전화번호로 회원 찾기. 번호가 접속 기록에 남지 않게 본문으로 받는다. 한 사람이 1분에 30번까지
+    Route::post('/users/search', UserSearchController::class)->middleware('throttle:30,1');
 
     // 포인트 내역: 기간(year, month)로 조회한 기록
     Route::get('/history/charges', [PointHistoryController::class, 'charges']);
