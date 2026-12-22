@@ -63,7 +63,8 @@ it('번호는 숫자 4자리이거나 10~11자리여야 한다', function () {
     $phoneNumbers = ['', '222', '22222', '010111122', '010111122223', '010111122a', '２２２２', ['2222']];
 
     foreach ($phoneNumbers as $phone) {
-        $this->postJson($this->uri, ['phone' => $phone, 'name' => '박서준']);
+        $this->postJson($this->uri, ['phone' => $phone, 'name' => '박서준'])
+            ->assertJsonValidationErrors(['phone']);
     }
 
     // 10자리 번호
