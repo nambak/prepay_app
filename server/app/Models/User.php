@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -76,6 +77,61 @@ class User extends Authenticatable
     public function savedLists(): HasMany
     {
         return $this->hasMany(SavedList::class);
+    }
+
+    /**
+     * 내가 그룹원이거나 초대받은 그룹
+     *
+     * @return BelongsToMany<Group, $this>
+     */
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class, 'group_members')
+            ->withPivot('joined_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * 내가 그룹원인 그룹. 최근에 만든 그룹이 위
+     *
+     * @return BelongsToMany<Group, $this>
+     */
+    public function joinedGroups(): BelongsToMany
+    {
+        return $this->groups()
+            ->wherePivotNotNull('joined_at')
+            ->orderByDesc('groups.id');
+    }
+
+    /**
+     * 초대받고 아직 수락하지 않은 그룹. 최근에 초대받은 그룹이 위
+     *
+     * @return BelongsToMany<Group, $this>
+     */
+    public function invitedGroups(): BelongsToMany
+    {
+        return $this->groups()
+            ->wherePivotNull('joined_at')
+            ->orderByPivot('created_at', 'desc')
+            ->orderByDesc('groups.id');
+    }
+
+    /**
+     * 그룹을 만든다. 만든 회원이 그룹장이자 첫 그룹원이고, 초대한 회원은 수락하기 전까지 초대 중이다
+     *
+     * @param  array{name: string, color: string, relation: string, relation_label?: string|null}  $attributes
+     * @param  list<int>  $inviteeIds
+     */
+    public function createGroup(array $attributes, array $inviteeIds = []): Group
+    {
+        return DB::transaction(function () use ($attributes, $inviteeIds) {
+            $group = (new Group)->forceFill([...$attributes, 'owner_id' => $this->id]);
+            $group->save();
+            $group->users()->attach($this->id, ['joined_at' => now()]);
+            $group->invite($inviteeIds);
+
+            return $group;
+        });
     }
 
     /**
