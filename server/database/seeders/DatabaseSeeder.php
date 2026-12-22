@@ -27,7 +27,29 @@ class DatabaseSeeder extends Seeder
         $user = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'phone' => '01012345678',
         ]);
+
+        // 그룹에 초대할 회원. 앱의 회원 찾기에서 번호나 뒤 4자리 + 이름으로 찾는다
+        [$seojun, $doyun] = User::factory()->createMany([
+            ['name' => '박서준', 'email' => 'seojun@example.com', 'phone' => '01011112222'],
+            ['name' => '이도윤', 'email' => 'doyun@example.com', 'phone' => '01033334444'],
+            ['name' => '최하은', 'email' => 'haeun@example.com', 'phone' => '01055556666'],
+            ['name' => '한지우', 'email' => 'jiwoo@example.com', 'phone' => '01077778888'],
+        ]);
+
+        // 테스트 계정이 그룹장인 그룹(박서준은 그룹원, 이도윤은 초대 중)과 테스트 계정이 초대받은 그룹
+        $team = $user->createGroup([
+            'name' => '우리 팀',
+            'color' => 'lavender',
+            'relation' => 'team',
+        ], [$seojun->id, $doyun->id]);
+        $team->accept($seojun);
+        $seojun->createGroup([
+            'name' => '주말 등산',
+            'color' => 'mint',
+            'relation' => 'club',
+        ], [$user->id]);
 
         // 관리자 웹(/admin) 로그인용. 비밀번호는 테스트의 createAdminAccount()와 같다
         Admin::create([
