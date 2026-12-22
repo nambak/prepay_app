@@ -298,6 +298,17 @@ class User extends Authenticatable
     }
 
     /**
+     * 회원마다 그 그룹의 그룹원이거나 초대 중인지를 in_group에 담는다
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function withInGroup(Builder $query, ?int $groupId): void
+    {
+        $query->withExists(['groups as in_group' => fn ($groups) => $groups->whereKey($groupId)]);
+    }
+
+    /**
      * 그룹원이 아닌 사람에게 보여 주는 이름. 첫 글자와 끝 글자만 남긴다(김*나, 남**수).
      * 두 글자는 김*, 한글자는 *
      */
