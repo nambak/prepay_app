@@ -84,12 +84,14 @@ users
   - 10~11자리: 전체 번호가 정확히 같은 회원이에요. 이름은 보내도 보지 않아요.
   - 4자리: 번호 끝 4자리가 같고 이름이 정확히 같은 회원이에요.
 - 나 자신과 탈퇴한 회원, 번호가 없는 회원은 나오지 않아요.
-- **응답**(200): 찾은 회원을 `id`가 작은 순으로 줘요. 없으면 빈 배열이에요.
+- **응답**(200): 찾은 회원을 `id`가 작은 순으로 줘요. 없으면 `users`가 빈 배열이에요.
 
 ```json
-[
-  { "id": 2, "name": "박*준", "phone": "010-****-2222", "invitable": false }
-]
+{
+  "users": [
+    { "id": 2, "name": "박*준", "phone": "010-****-2222", "invitable": false }
+  ]
+}
 ```
 
 - **`invitable`**: `group_id`를 보냈을 때만 있어요. 그 그룹의 그룹원이거나 초대 중이면 `false`예요. `group_id`는 내가 그룹장인 그룹만 받아요.
@@ -137,11 +139,13 @@ users
 - **응답**(200): 그룹원 다음에 초대 중인 회원이 와요(4장 순서).
 
 ```json
-[
-  { "id": 1, "name": "Test User", "phone": "010-1234-5678", "is_owner": true, "is_me": true, "joined": true },
-  { "id": 2, "name": "박서준", "phone": "010-1111-2222", "is_owner": false, "is_me": false, "joined": true },
-  { "id": 3, "name": "이*윤", "phone": "010-****-4444", "is_owner": false, "is_me": false, "joined": false }
-]
+{
+  "members": [
+    { "id": 1, "name": "Test User", "phone": "010-1234-5678", "is_owner": true, "is_me": true, "joined": true },
+    { "id": 2, "name": "박서준", "phone": "010-1111-2222", "is_owner": false, "is_me": false, "joined": true },
+    { "id": 3, "name": "이*윤", "phone": "010-****-4444", "is_owner": false, "is_me": false, "joined": false }
+  ]
+}
 ```
 
 - **`joined`**: 그룹원이면 `true`, 초대 중이면 `false`예요. `false`인 줄은 이름과 번호를 가려서 줘요.

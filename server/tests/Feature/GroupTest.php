@@ -224,7 +224,7 @@ it('그룹원 목록은 그룹원의 번호를 그대로, 초대 중인 회원�
 
     $this->getJson($this->uri."/{$group->id}/members")
         ->assertOk()
-        ->assertExactJson([
+        ->assertExactJson(['members' => [
             [
                 'id' => $this->hana->id,
                 'name' => '김하나',
@@ -257,7 +257,7 @@ it('그룹원 목록은 그룹원의 번호를 그대로, 초대 중인 회원�
                 'is_me' => false,
                 'joined' => false,
             ],
-        ]);
+        ]]);
 });
 
 it('그룹장만 초대하고, 이미 그룹원이거나 초대 중인 회원은 다시 초대할 수 없다', function () {
@@ -288,9 +288,9 @@ it('회원을 찾을 때 그룹을 알려 주면 이미 그룹원이거나 초�
 
     $uri = '/api/users/search';
     $this->postJson($uri, ['phone' => '01011112222', 'group_id' => $group->id])
-        ->assertJsonPath('0.invitable', false);
+        ->assertJsonPath('users.0.invitable', false);
     $this->postJson($uri, ['phone' => '01033334444', 'group_id' => $group->id])
-        ->assertJsonPath('0.invitable', true);
+        ->assertJsonPath('users.0.invitable', true);
 
     // 내가 그룹장이 아닌 그룹은 물어볼 수 없다
     $theirs = $this->seojun->createGroup($this->team, [$this->hana->id]);

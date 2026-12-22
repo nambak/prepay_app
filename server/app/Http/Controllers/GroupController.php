@@ -50,11 +50,13 @@ class GroupController extends Controller
 
     /**
      * 그룹원 목록. 그룹원 다음에 초대 중인 회원이 온다
+     *
+     * @return array{members: AnonymousResourceCollection}
      */
     #[Authorize('view', 'group')]
-    public function members(Group $group): AnonymousResourceCollection
+    public function members(Group $group): array
     {
-        return GroupMemberResource::collection([...$group->members, ...$group->invitees]);
+        return ['members' => GroupMemberResource::collection([...$group->members, ...$group->invitees])];
     }
 
     /**

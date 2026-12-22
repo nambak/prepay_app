@@ -19,18 +19,18 @@ it('전체 번호로 회원을 찾고 이름과 번호는 가려서 준다', fun
     foreach ($phoneNumbers as $phone) {
         $this->postJson($this->uri, ['phone' => $phone, 'name' => '아무개'])
             ->assertOk()
-            ->assertExactJson([
+            ->assertExactJson(['users' => [
                 [
                     'id' => $this->seojun->id,
                     'name' => '박*준',
                     'phone' => '010-****-2222',
                 ],
-            ]);
+            ]]);
     }
 
     $this->postJson($this->uri, ['phone' => '01099990000'])
         ->assertOk()
-        ->assertExactJson([]);
+        ->assertExactJson(['users' => []]);
 });
 
 it('뒤 4자리로 찾을 때는 이름도 같아야 한다', function () {
@@ -39,7 +39,7 @@ it('뒤 4자리로 찾을 때는 이름도 같아야 한다', function () {
 
     $this->postJson($this->uri, ['phone' => '2222', 'name' => '박서준'])
         ->assertOk()
-        ->assertExactJson([
+        ->assertExactJson(['users' => [
             [
                 'id' => $this->seojun->id,
                 'name' => '박*준',
@@ -50,11 +50,11 @@ it('뒤 4자리로 찾을 때는 이름도 같아야 한다', function () {
                 'name' => '박*준',
                 'phone' => '010-****-2222',
             ],
-        ]);
+        ]]);
 
     $this->postJson($this->uri, ['phone' => '2222', 'name' => '박서'])
         ->assertOk()
-        ->assertExactJson([]);
+        ->assertExactJson(['users' => []]);
     $this->postJson($this->uri, ['phone' => '2222'])
         ->assertJsonValidationErrors(['name' => '뒤 4자리로 찾을 때는 이름도 입력해 주세요.']);
 });
@@ -70,35 +70,35 @@ it('번호는 숫자 4자리이거나 10~11자리여야 한다', function () {
     $old = User::factory()->create(['name' => '최하은', 'phone' => '0111234567']);
     $this->postJson($this->uri, ['phone' => '011-123-4567'])
         ->assertOk()
-        ->assertExactJson([
+        ->assertExactJson(['users' => [
             [
                 'id' => $old->id,
                 'name' => '최*은',
                 'phone' => '011-****-4567',
             ],
-        ]);
+        ]]);
 });
 
 it('나와 탈퇴한 회원은 나오지 않는다', function () {
     $this->postJson($this->uri, ['phone' => '01012345678'])
         ->assertOk()
-        ->assertExactJson([]);
+        ->assertExactJson(['users' => []]);
     $this->postJson($this->uri, ['phone' => '5678', 'name' => '김하나'])
         ->assertOk()
-        ->assertExactJson([]);
+        ->assertExactJson(['users' => []]);
 
     $this->seojun->withdraw();
     expect($this->seojun->fresh()->phone)->toBeNull();
     $this->postJson($this->uri, ['phone' => '01011112222'])
         ->assertOk()
-        ->assertExactJson([]);
+        ->assertExactJson(['users' => []]);
 });
 
 it('이름은 첫 글자와 끝 글자만 남기고 가린다', function (string $name, string $masked) {
     User::factory()->create(['name' => $name, 'phone' => '01033334444']);
 
     $this->postJson($this->uri, ['phone' => '01033334444'])
-        ->assertJsonPath('0.name', $masked);
+        ->assertJsonPath('users.0.name', $masked);
 })->with([
     ['남궁민수', '남**수'],
     ['이도윤', '이*윤'],
