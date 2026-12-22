@@ -98,4 +98,20 @@ class Group extends Model
     {
         $this->users()->attach($userIds);
     }
+
+    /**
+     * 초대를 수락한다. 초대 중이 아니면 false
+     */
+    public function accept(User $user): bool
+    {
+        return $this->invitees()->updateExistingPivot($user->id, ['joined_at' => now()]) > 0;
+    }
+
+    /**
+     * 초대를 거절한다(초대를 지운다). 초대 중이 아니면 false. 이미 그룹원이면 지우지 않는다
+     */
+    public function decline(User $user): bool
+    {
+        return $this->invitees()->detach($user->id) > 0;
+    }
 }

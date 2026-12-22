@@ -18,6 +18,7 @@ class UserSearchController extends Controller
     {
         $found = User::whereKeyNot($user->id)
             ->searchByPhone($request->validated('phone'), name: $request->validated('name'))
+            ->withExists(['groups as in_group' => fn ($groups) => $groups->whereKey($request->validated('group_id'))])
             ->orderBy('id')
             ->get();
 

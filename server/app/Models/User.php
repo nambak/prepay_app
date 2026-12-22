@@ -258,14 +258,17 @@ class User extends Authenticatable
     }
 
     /**
-     * 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다.
-     * 앱의 탈퇴(DELETE /api/user)와 관리자 웹의 '탈퇴 처리'가 함께 쓴다.
+     * 탈퇴: 회원 행은 남기고 개인정보는 비우고 저장 리스트는 지운다. 포인트 묶음(결제 기록)은 그대로 둔다
+     * 앱의 탈퇴(DELETE /api/user)와 관리자 웹의 '탈퇴 처리'가 함께 쓴다
+     * 그룹에서는 빠지고, 그룹장이던 그룹은 통째로 지운다
      */
     public function withdraw(): void
     {
         DB::transaction(function () {
             $this->tokens()->delete();
             $this->savedLists()->delete();
+            Group::whereBelongsTo($this, 'owner')->delete();
+            $this->groups()->detach();
             $this->forceFill([
                 'name' => null,
                 'email' => null,

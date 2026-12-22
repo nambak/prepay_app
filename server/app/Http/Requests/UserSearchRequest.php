@@ -39,6 +39,12 @@ class UserSearchRequest extends FormRequest
         return [
             'phone' => ['required', 'string', 'regex:/^([0-9]{4}|[0-9]{10,11})$/'],
             'name' => [Rule::requiredIf($this->lastFour()), 'nullable', 'string'],
+            // 내가 그룹장인 그룹만. 그 그룹의 그룹원이거나 초대 중인 회원에 초대할 수 없다고 표시한다
+            'group_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('groups', 'id')->where('owner_id', $this->user()->id),
+            ],
         ];
     }
 

@@ -45,9 +45,16 @@ Route::middleware('auth:sanctum')->group(function () {
     // 전화번호로 회원 찾기. 번호가 접속 기록에 남지 않게 본문으로 받는다. 한 사람이 1분에 30번까지
     Route::post('/users/search', UserSearchController::class)->middleware('throttle:30,1');
 
-    // 그룹: 내 그룹과 초대받은 그룹, 만들기
+    // 그룹: 내 그룹과 초대받은 그룹, 만들기, 상세, 그룹원 목록, 초대
     Route::get('/groups', [GroupController::class, 'index']);
     Route::post('/groups', [GroupController::class, 'store']);
+    Route::get('/groups/{group}', [GroupController::class, 'show']);
+    Route::get('/groups/{group}/members', [GroupController::class, 'members']);
+    Route::post('/groups/{group}/invitations', [GroupController::class, 'invite']);
+
+    // 받은 초대를 수락(PUT)하거나 거절(DELETE)
+    Route::put('/groups/{group}/invitation', [GroupController::class, 'accept']);
+    Route::delete('/groups/{group}/invitation', [GroupController::class, 'decline']);
 
     // 포인트 내역: 기간(year, month)로 조회한 기록
     Route::get('/history/charges', [PointHistoryController::class, 'charges']);
