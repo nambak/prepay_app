@@ -144,4 +144,34 @@ class ApiClient {
       _put('/api/saved-lists/$id', {'name': name});
 
   Future<void> deleteSavedList(int id) => _delete('/api/saved-lists/$id');
+
+  // ── 그룹 ──
+
+  Future<JsonMap> getGroups() => _get('/api/groups');
+
+  Future<JsonMap> createGroup(JsonMap body) => _post('/api/groups', body);
+
+  Future<JsonMap> getGroup(int id) => _get('/api/groups/$id');
+
+  Future<JsonMap> getGroupMembers(int id) => _get('/api/groups/$id/members');
+
+  Future<void> inviteToGroup(int id, List<int> userIds) =>
+      _post('/api/groups/$id/invitations', {'invitee_ids': userIds});
+
+  Future<void> acceptInvitation(int groupId) =>
+      _put('/api/groups/$groupId/invitation', {});
+
+  Future<void> declineInvitation(int groupId) =>
+      _delete('/api/groups/$groupId/invitation');
+
+  // 전화번호가 주소나 서버 접속 기록에 남지 않게 POST 본문으로 보낸다
+  Future<JsonMap> searchUsers({
+    required String phone,
+    String? name,
+    int? groupId,
+  }) => _post('/api/users/search', {
+    'phone': phone,
+    'name': ?name,
+    'group_id': ?groupId,
+  });
 }
