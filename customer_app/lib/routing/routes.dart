@@ -7,6 +7,8 @@ abstract final class Routes {
   static const shop = '/shop';
   static const wallet = '/wallet';
   static const pointUseDone = '/wallet/use-done';
+  static const groups = '/wallet/groups';
+  static const groupNew = '/wallet/groups/new';
   static const saved = '/saved';
   static const savedLists = '/saved/lists';
   static const my = '/my';
@@ -21,6 +23,8 @@ abstract final class Routes {
       charge ? '/shop/$id?charge=1' : '/shop/$id';
 
   static String charge(int storeId) => '/shop/$storeId/charge';
+
+  static String group(int id) => '/wallet/groups/$id';
 
   // 포인트 내역. 기간을 빼면 이번 달
   static String history(HistoryTab tab, [HistoryPeriod? period]) => Uri(

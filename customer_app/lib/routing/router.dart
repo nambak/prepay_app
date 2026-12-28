@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/group_repository.dart';
 import '../data/repositories/point_repository.dart';
 import '../data/repositories/saved_repository.dart';
 import '../data/repositories/store_repository.dart';
@@ -16,6 +17,8 @@ import '../ui/charge/view_models/charge_view_model.dart';
 import '../ui/charge/widgets/charge_screen.dart';
 import '../ui/core/format.dart';
 import '../ui/core/widgets/view_model_scope.dart';
+import '../ui/group/view_models/groups_view_model.dart';
+import '../ui/group/widgets/groups_screen.dart';
 import '../ui/home/view_models/home_view_model.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/my/view_models/withdraw_view_model.dart';
@@ -50,6 +53,7 @@ final _savedRepository = SavedRepository(
   apiClient: _apiClient,
   authRepository: authRepository,
 );
+final _groupRepository = GroupRepository(apiClient: _apiClient);
 
 final router = GoRouter(
   initialLocation: Routes.wallet,
@@ -128,6 +132,15 @@ final router = GoRouter(
               )..load();
             },
             builder: (viewModel) => PointHistoryScreen(viewModel: viewModel),
+          ),
+        ),
+        // 그룹 목록. 내 가게 헤더의 '그룹'으로 들어온다
+        GoRoute(
+          path: 'groups',
+          builder: (context, state) => ViewModelScope(
+            create: () =>
+                GroupsViewModel(groupRepository: _groupRepository)..load(),
+            builder: (viewModel) => GroupsScreen(viewModel: viewModel),
           ),
         ),
       ],

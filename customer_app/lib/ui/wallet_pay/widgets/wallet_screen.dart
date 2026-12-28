@@ -58,7 +58,7 @@ class WalletScreen extends StatelessWidget {
             return ListView(
               padding: EdgeInsets.only(bottom: 24),
               children: [
-                WalletHeader(),
+                WalletHeader(groups: false),
                 // 차감한 뒤에 불러오지 못하면 아래 포인트는 차감하기 전 값이다
                 if (viewModel.failed) ...[
                   SizedBox(height: 8),
