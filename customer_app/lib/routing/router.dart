@@ -17,7 +17,9 @@ import '../ui/charge/view_models/charge_view_model.dart';
 import '../ui/charge/widgets/charge_screen.dart';
 import '../ui/core/format.dart';
 import '../ui/core/widgets/view_model_scope.dart';
+import '../ui/group/view_models/group_create_view_model.dart';
 import '../ui/group/view_models/groups_view_model.dart';
+import '../ui/group/widgets/group_create_screen.dart';
 import '../ui/group/widgets/groups_screen.dart';
 import '../ui/home/view_models/home_view_model.dart';
 import '../ui/home/widgets/home_screen.dart';
@@ -142,6 +144,18 @@ final router = GoRouter(
                 GroupsViewModel(groupRepository: _groupRepository)..load(),
             builder: (viewModel) => GroupsScreen(viewModel: viewModel),
           ),
+          routes: [
+            GoRoute(
+              path: 'new',
+              builder: (context, state) => ViewModelScope(
+                create: () => GroupCreateViewModel(
+                  groupRepository: _groupRepository,
+                  authRepository: authRepository,
+                )..loadMyName(),
+                builder: (viewModel) => GroupCreateScreen(viewModel: viewModel),
+              ),
+            ),
+          ],
         ),
       ],
     ),

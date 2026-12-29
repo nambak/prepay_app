@@ -13,6 +13,16 @@ extension GroupColorLook on GroupColor {
     GroupColor.butter => AppColors.groupButter,
     GroupColor.gray => AppColors.toggleOff,
   };
+
+  // 색을 고를 때 읽어 주는 이름
+  String get label => switch (this) {
+    GroupColor.lavender => '라벤더',
+    GroupColor.peach => '피치',
+    GroupColor.mint => '민트',
+    GroupColor.sky => '스카이',
+    GroupColor.butter => '버터',
+    GroupColor.gray => '그레이',
+  };
 }
 
 extension GroupRelationLabel on GroupRelation {

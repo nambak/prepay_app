@@ -22,8 +22,11 @@ class GroupsScreen extends StatelessWidget {
 
   // 다른 화면에 다녀오면 다시 불러온다. 그룹을 만들었거나 그룹이 바뀌었을 수 있다
   Future<void> _open(BuildContext context, String location) async {
-    await context.push(location);
+    final createdId = await context.push<int>(location);
     viewModel.load();
+    if (createdId != null && context.mounted) {
+      await _open(context, Routes.group(createdId));
+    }
   }
 
   Future<void> _answer(

@@ -48,6 +48,9 @@ class Group {
   final bool isOwner; // 내가 그룹장인지
   final int memberCount; // 그룹장을 포함한 그룹원 수. 초대 중인 회원은 세지 않는다
   final List<String> memberNames; // 그룹장부터 들어온 순서로 앞의 몇 명
+  // 이름과 직접 입력한 관계 이름의 글자 수. 서버 Group 모델의 상수와 같은 값
+  static const nameLength = 20;
+  static const relationLabelLength = 10;
 }
 
 // 초대받고 아직 수락하지 않은 그룹

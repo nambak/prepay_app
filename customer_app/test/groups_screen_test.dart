@@ -71,7 +71,16 @@ Future<GoRouter> _pumpGroups(
             path: 'groups',
             builder: (context, state) => GroupsScreen(viewModel: viewModel),
             routes: [
-              GoRoute(path: 'new', builder: _location),
+              // 그룹 만들기 흉내. 누르면 만든 그룹의 번호 7을 돌려주며 닫힌다
+              GoRoute(
+                path: 'new',
+                builder: (context, state) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => context.pop(7),
+                    child: Text('그룹 7 만들기'),
+                  ),
+                ),
+              ),
               GoRoute(path: ':id', builder: _location),
             ],
           ),
@@ -285,7 +294,7 @@ void main() {
     expect(find.text('우리 팀'), findsOneWidget);
   });
 
-  testWidgets('그룹 카드를 누르면 그 그룹으로, 그룹 만들기를 누르면 만들기로 간다', (tester) async {
+  testWidgets('그룹 카드를 누르면 그 그룹으로 가고, 그룹을 만들면 만든 그룹으로 간다', (tester) async {
     final sent = <http.Request>[];
     final router = await _pumpGroups(
       tester,
@@ -301,7 +310,10 @@ void main() {
     expect(sent, hasLength(2));
 
     await _tap(tester, find.text('그룹 만들기'));
-    expect(find.text('/wallet/groups/new'), findsOneWidget);
+    // 만들기가 그룹 번호를 돌려주면 목록을 다시 불러오고 그 그룹을 연다
+    await _tap(tester, find.text('그룹 7 만들기'));
+    expect(sent, hasLength(3));
+    expect(find.text('/wallet/groups/7'), findsOneWidget);
   });
 
   testWidgets('헤더로 내 가게와 그룹 목록을 오간다', (tester) async {
