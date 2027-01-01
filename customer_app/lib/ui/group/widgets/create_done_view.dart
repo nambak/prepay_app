@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/group.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/receipt_row.dart';
 import '../group_labels.dart';
@@ -75,23 +76,9 @@ class CreateDoneView extends StatelessWidget {
                     for (final user in invited)
                       _MemberLine(
                         user.name,
-                        trailing: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.badge,
-                            ),
-                          ),
-                          child: Text(
-                            '초대 보냄',
-                            style: AppText.badge.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
+                        trailing: AppBadge(
+                          '초대 보냄',
+                          background: AppColors.surface,
                         ),
                       ),
                   ],
