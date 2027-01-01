@@ -26,6 +26,10 @@ abstract final class Routes {
 
   static String group(int id) => '/wallet/groups/$id';
 
+  static String groupMembers(int id) => '/wallet/groups/$id/members';
+
+  static String groupInvite(int id) => '/wallet/groups/$id/invite';
+
   // 포인트 내역. 기간을 빼면 이번 달
   static String history(HistoryTab tab, [HistoryPeriod? period]) => Uri(
     path: '/wallet/history/${tab.name}',

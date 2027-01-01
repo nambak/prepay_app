@@ -61,6 +61,7 @@ abstract final class AppIcons {
   // 그룹
   static const people =
       '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013 6"/>';
+  static const crown = '<path d="M4 8l4 4 4-6 4 6 4-4-2 11H6z"/>'; // 그룹장
   // 홈의 업종 바로가기 '전체'
   static const grid =
       '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>';
