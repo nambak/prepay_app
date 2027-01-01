@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -357,6 +358,33 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('열기 null'), findsOneWidget);
+  });
+
+  testWidgets('보내는 동안 고른 회원을 빼도 완료 화면은 초대한 회원을 보여 준다', (tester) async {
+    final created = Completer<http.Response>();
+    final server = _server();
+    await _pumpCreate(
+      tester,
+      [],
+      (request) =>
+          request.url.path == '/api/groups' ? created.future : server(request),
+    );
+    await _goToInvite(tester);
+    await _search(tester);
+    await _tap(tester, find.text('박*준'));
+    await _tap(tester, find.text(_agree));
+
+    // 응답이 오기 전에 고른 회원을 뺀다
+    await tester.tap(find.text('1명 초대하고 그룹 만들기'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('박*준 선택 빼기'));
+    await tester.pump();
+    created.complete(jsonResponse({...teamJson, 'id': 7}, 201));
+    await tester.pumpAndSettle();
+
+    expect(find.text('그룹을 만들었어요'), findsOneWidget);
+    expect(find.text('박*준'), findsOneWidget);
+    expect(find.text('초대 보냄'), findsOneWidget);
   });
 
   testWidgets('직접 입력한 관계는 관계 이름도 보낸다', (tester) async {

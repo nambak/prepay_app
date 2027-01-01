@@ -45,7 +45,7 @@ class GroupCreateScreen extends StatelessWidget {
               child: done
                   ? CreateDoneView(
                       group: viewModel.created!,
-                      invited: viewModel.picker.selected,
+                      invited: viewModel.invited,
                       myName: viewModel.myName,
                       // 목록이 번호를 받아 그 그룹을 연다
                       onOpen: () => context.pop(viewModel.created!.id),

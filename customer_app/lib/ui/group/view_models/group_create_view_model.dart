@@ -120,6 +120,11 @@ class GroupCreateViewModel extends ViewModel {
 
   Group? get created => _created;
 
+  // 만들면서 초대한 회원. 보내는 동안 고른 회원을 바꿔도 보낸 대로 남는다
+  List<FoundUser> _invited = const [];
+
+  List<FoundUser> get invited => _invited;
+
   Future<void> create() async {
     // 버튼이 막히기 전에 한 번 더 눌러도 한 번만 보낸다
     if (_submitting || !canCreate) return;
@@ -128,6 +133,7 @@ class GroupCreateViewModel extends ViewModel {
     _error = null;
     notifyListeners();
 
+    final invitees = picker.selected;
     try {
       _created = await _groupRepository.createGroup(
         GroupDraft(
@@ -135,9 +141,10 @@ class GroupCreateViewModel extends ViewModel {
           color: _color,
           relation: _relation!,
           relationLabel: _relationLabel.trim(),
-          inviteeIds: [for (final user in picker.selected) user.id],
+          inviteeIds: [for (final user in invitees) user.id],
         ),
       );
+      _invited = invitees;
       _step = CreateStep.done;
     } catch (error) {
       debugPrint('그룹 만들기 실패: $error');

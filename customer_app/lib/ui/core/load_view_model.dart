@@ -19,17 +19,25 @@ abstract class LoadViewModel<T> extends ViewModel {
   @protected
   Future<T> fetch();
 
+  // 가장 나중에 부른 load()의 번호
+  int _latest = 0;
+
   // clear면 불러오기 전에 이전 데이터를 비운다. 기간을 바꿀 때 이전 목록이 남아 보이지 않게 한다
   Future<void> load({bool clear = false}) async {
+    final request = ++_latest;
     if (clear) _data = null;
 
     _failed = false;
     notifyListeners();
 
     try {
-      _data = await fetch();
+      final data = await fetch();
+      // 그사이 다시 불렀으면 늦게 온 응답은 버린다. 옛 데이터가 새 데이터를 덮지 않게 한다
+      if (request != _latest) return;
+      _data = data;
     } catch (error) {
       debugPrint('$runtimeType 불러오기 실패: $error');
+      if (request != _latest) return;
       _failed = true;
     }
     notifyListeners();
