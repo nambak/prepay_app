@@ -125,7 +125,7 @@
               '<span style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.store) + '</span>' +
               '<span style="font-size:13px;color:#636D7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.cat) + ' · ' + esc(a.area) + '</span>' +
               '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">' +
-                '<span style="font-size:12px;font-weight:500;color:#C42726;background:#FFF0F0;border-radius:6px;padding:2px 7px">최대 ' + esc(a.rate) + '</span>' +
+                '<span style="font-size:12px;font-weight:500;color:#C42726;background:#FFF0F0;border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums">최대 ' + esc(a.rate) + '</span>' +
                 '<span style="font-size:13px;color:#636D7A">' + esc(a.dist) + ' · 저장 ' + esc(a.saves) + '</span>' +
               '</div>' +
             '</div>' +
@@ -149,7 +149,7 @@
             '<div style="display:flex;flex-direction:column;gap:2px">' +
               '<span style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.store) + '</span>' +
               '<span style="font-size:13px;color:#636D7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.cat) + ' · ' + esc(a.dist) + '</span>' +
-              '<span style="align-self:flex-start;margin-top:5px;font-size:12px;font-weight:500;color:#C42726;background:#FFF0F0;border-radius:6px;padding:2px 7px">최대 ' + esc(a.rate) + '</span>' +
+              '<span style="align-self:flex-start;margin-top:5px;font-size:12px;font-weight:500;color:#C42726;background:#FFF0F0;border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums">최대 ' + esc(a.rate) + '</span>' +
             '</div>' +
           '</a>' +
           '<button type="button" aria-label="' + esc(a.store) + ' 저장" aria-pressed="' + a.saved + '" style="position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:18px;border:0;background:#FFFFFF;padding:0;display:flex;align-items:center;justify-content:center;color:' + a.markColor + ';cursor:pointer">' +
