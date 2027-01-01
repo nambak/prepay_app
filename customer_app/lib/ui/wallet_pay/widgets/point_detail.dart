@@ -6,6 +6,7 @@ import '../../../domain/models/point.dart';
 import '../../core/format.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/point_dot.dart';
 
 class PointDetail extends StatelessWidget {
@@ -82,7 +83,7 @@ class PointDetail extends StatelessWidget {
                               spacing: 8,
                               children: [
                                 if (item.daysLeft case final daysLeft?)
-                                  _Badge('D-$daysLeft'),
+                                  AppBadge('D-$daysLeft'),
                                 // 포인트 칸 폭을 맞춰서 기한 배지가 세로로 줄을 맞춘다
                                 ConstrainedBox(
                                   constraints: BoxConstraints(minWidth: 96),
@@ -104,27 +105,6 @@ class PointDetail extends StatelessWidget {
               ],
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.bgField,
-        borderRadius: BorderRadius.circular(AppRadius.badge),
-      ),
-      child: Text(
-        text,
-        style: AppText.badge.copyWith(color: AppColors.textSecondary),
       ),
     );
   }

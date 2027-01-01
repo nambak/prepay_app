@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/point_history.dart';
 import '../../core/format.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/app_card.dart';
-import 'record_badge.dart';
 import 'record_line.dart';
 
 // 서비스포인트: 받은 서비스포인트 1건
@@ -39,17 +39,12 @@ class ServiceRecordCard extends StatelessWidget {
                 children: [
                   // 다 썼어도 기한이 남았으면 '모두 씀'과 함께 보여 준다
                   if (record.daysLeft case final daysLeft?)
-                    RecordBadge(
+                    AppBadge(
                       'D-$daysLeft',
                       background: AppColors.pointServiceBg,
                       color: AppColors.pointServiceText,
                     ),
-                  if (ended != null)
-                    RecordBadge(
-                      ended,
-                      background: AppColors.bgField,
-                      color: AppColors.textSecondary,
-                    ),
+                  if (ended != null) AppBadge(ended),
                 ],
               ),
             ],

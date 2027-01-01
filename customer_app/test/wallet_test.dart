@@ -125,7 +125,7 @@ void main() {
           body: SingleChildScrollView(
             child: Column(
               children: [
-                WalletHeader(),
+                WalletHeader(groups: false),
                 BalanceCard(wallet),
                 StoreTabs(count: wallet.stores.length),
                 StoreCard(

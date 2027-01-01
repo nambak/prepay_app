@@ -33,6 +33,13 @@ abstract final class AppColors {
   static const successText = Color(0xFF2C7445);
   static const toggleOn = Color(0xFF191F28);
   static const toggleOff = Color(0xFFD1D6DB);
+
+  // 그룹 색. 여섯 번째 그레이는 toggleOff와 같은 값이라 그걸 쓴다
+  static const groupLavender = Color(0xFFCEC6F0);
+  static const groupPeach = Color(0xFFFFD9C2);
+  static const groupMint = Color(0xFFBFE6CB);
+  static const groupSky = Color(0xFFC9D8FF);
+  static const groupButter = Color(0xFFFFE7A8);
 }
 
 // 업종 썸네일 색 (배경, 아이콘)

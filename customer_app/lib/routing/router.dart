@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/group_repository.dart';
 import '../data/repositories/point_repository.dart';
 import '../data/repositories/saved_repository.dart';
 import '../data/repositories/store_repository.dart';
@@ -16,6 +17,16 @@ import '../ui/charge/view_models/charge_view_model.dart';
 import '../ui/charge/widgets/charge_screen.dart';
 import '../ui/core/format.dart';
 import '../ui/core/widgets/view_model_scope.dart';
+import '../ui/group/view_models/group_create_view_model.dart';
+import '../ui/group/view_models/group_invite_view_model.dart';
+import '../ui/group/view_models/group_members_view_model.dart';
+import '../ui/group/view_models/group_view_model.dart';
+import '../ui/group/view_models/groups_view_model.dart';
+import '../ui/group/widgets/group_create_screen.dart';
+import '../ui/group/widgets/group_invite_screen.dart';
+import '../ui/group/widgets/group_members_screen.dart';
+import '../ui/group/widgets/group_screen.dart';
+import '../ui/group/widgets/groups_screen.dart';
 import '../ui/home/view_models/home_view_model.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/my/view_models/withdraw_view_model.dart';
@@ -50,6 +61,7 @@ final _savedRepository = SavedRepository(
   apiClient: _apiClient,
   authRepository: authRepository,
 );
+final _groupRepository = GroupRepository(apiClient: _apiClient);
 
 final router = GoRouter(
   initialLocation: Routes.wallet,
@@ -129,6 +141,66 @@ final router = GoRouter(
             },
             builder: (viewModel) => PointHistoryScreen(viewModel: viewModel),
           ),
+        ),
+        // 그룹 목록. 내 가게 헤더의 '그룹'으로 들어온다
+        GoRoute(
+          path: 'groups',
+          builder: (context, state) => ViewModelScope(
+            create: () =>
+                GroupsViewModel(groupRepository: _groupRepository)..load(),
+            builder: (viewModel) => GroupsScreen(viewModel: viewModel),
+          ),
+          routes: [
+            GoRoute(
+              path: 'new',
+              builder: (context, state) => ViewModelScope(
+                create: () => GroupCreateViewModel(
+                  groupRepository: _groupRepository,
+                  authRepository: authRepository,
+                )..loadMyName(),
+                builder: (viewModel) => GroupCreateScreen(viewModel: viewModel),
+              ),
+            ),
+            GoRoute(
+              path: ':id',
+              // 숫자가 아닌 id는 그룹 목록으로 돌려보낸다
+              redirect: (context, state) =>
+                  int.tryParse(state.pathParameters['id']!) == null
+                  ? Routes.groups
+                  : null,
+              builder: (context, state) => ViewModelScope(
+                create: () => GroupViewModel(
+                  groupRepository: _groupRepository,
+                  groupId: _groupId(state),
+                )..load(),
+                builder: (viewModel) => GroupScreen(viewModel: viewModel),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'members',
+                  builder: (context, state) => ViewModelScope(
+                    create: () => GroupMembersViewModel(
+                      groupRepository: _groupRepository,
+                      groupId: _groupId(state),
+                    )..load(),
+                    builder: (viewModel) =>
+                        GroupMembersScreen(viewModel: viewModel),
+                  ),
+                ),
+                GoRoute(
+                  path: 'invite',
+                  builder: (context, state) => ViewModelScope(
+                    create: () => GroupInviteViewModel(
+                      groupRepository: _groupRepository,
+                      groupId: _groupId(state),
+                    ),
+                    builder: (viewModel) =>
+                        GroupInviteScreen(viewModel: viewModel),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     ),
@@ -218,3 +290,5 @@ final router = GoRouter(
 
 // 주소의 id는 문자열이라 여기서만 숫자로 바꾼다.
 int _storeId(GoRouterState state) => int.parse(state.pathParameters['id']!);
+
+int _groupId(GoRouterState state) => int.parse(state.pathParameters['id']!);
