@@ -65,6 +65,15 @@ class GroupMembersScreen extends StatelessWidget {
                     24,
                   ),
                   children: [
+                    // 초대한 뒤에 불러오지 못하면 아래 목록은 초대하기 전 그대로다
+                    if (viewModel.failed)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: LoadError(
+                          '그룹원을 새로 불러오지 못했어요.',
+                          onRetry: viewModel.load,
+                        ),
+                      ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 4),
                       child: Text(

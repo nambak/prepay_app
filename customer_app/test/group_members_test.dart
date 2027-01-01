@@ -274,6 +274,32 @@ void main() {
     expect(find.text('초대 보냄'), findsNWidgets(2));
   });
 
+  testWidgets('초대한 뒤 다시 불러오지 못하면 알리고, 다시 불러올 수 있다', (tester) async {
+    final server = _server();
+    var failing = false;
+    await _pumpMembers(tester, [], (request) async {
+      if (failing && request.method == 'GET') return http.Response('', 500);
+      return server(request);
+    });
+    await _openInviteAndSearch(tester);
+    await _tap(tester, find.text('최*은'));
+    await _tap(tester, find.text(_agree));
+
+    failing = true;
+    await _tap(tester, find.text('1명 초대하기'));
+
+    // 목록은 초대하기 전 그대로 남는다
+    expect(find.text('그룹원을 새로 불러오지 못했어요.'), findsOneWidget);
+    expect(find.text('활동 그룹원 2'), findsOneWidget);
+    expect(find.text('최*은'), findsNothing);
+
+    failing = false;
+    await _tap(tester, find.text('다시 불러오기'));
+
+    expect(find.text('그룹원을 새로 불러오지 못했어요.'), findsNothing);
+    expect(find.text('최*은'), findsOneWidget);
+  });
+
   testWidgets('초대 화면에서 그냥 돌아오면 다시 불러오지 않는다', (tester) async {
     final sent = <http.Request>[];
     await _pumpMembers(tester, sent, _server());
