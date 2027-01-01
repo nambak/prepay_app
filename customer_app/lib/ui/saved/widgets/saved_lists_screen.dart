@@ -4,6 +4,7 @@ import '../../../data/repositories/saved_repository.dart';
 import '../../../domain/models/saved.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/load_error.dart';
@@ -183,25 +184,7 @@ class _ListRow extends StatelessWidget {
                       Flexible(
                         child: Text(list.name, style: AppText.inputBold),
                       ),
-                      if (list.isDefault)
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.bgField,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.badge,
-                            ),
-                          ),
-                          child: Text(
-                            '기본',
-                            style: AppText.badge.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
+                      if (list.isDefault) AppBadge('기본'),
                     ],
                   ),
                   Text(

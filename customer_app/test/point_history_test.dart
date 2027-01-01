@@ -14,13 +14,13 @@ import 'package:prepay_app/domain/models/point_history.dart';
 import 'package:prepay_app/routing/routes.dart';
 import 'package:prepay_app/ui/core/format.dart';
 import 'package:prepay_app/ui/core/theme.dart';
+import 'package:prepay_app/ui/core/widgets/app_badge.dart';
 import 'package:prepay_app/ui/core/widgets/load_error.dart';
 import 'package:prepay_app/ui/core/widgets/view_model_scope.dart';
 import 'package:prepay_app/ui/point_history/view_models/point_history_view_model.dart';
 import 'package:prepay_app/ui/point_history/widgets/history_balance_card.dart';
 import 'package:prepay_app/ui/point_history/widgets/history_tabs.dart';
 import 'package:prepay_app/ui/point_history/widgets/point_history_screen.dart';
-import 'package:prepay_app/ui/point_history/widgets/record_badge.dart';
 import 'package:prepay_app/ui/point_history/widgets/service_record_card.dart';
 import 'package:prepay_app/ui/point_history/widgets/use_record_card.dart';
 
@@ -485,11 +485,8 @@ void main() {
 
     final cards = find.byType(ServiceRecordCard);
     List<String> badges(int index) => tester
-        .widgetList<RecordBadge>(
-          find.descendant(
-            of: cards.at(index),
-            matching: find.byType(RecordBadge),
-          ),
+        .widgetList<AppBadge>(
+          find.descendant(of: cards.at(index), matching: find.byType(AppBadge)),
         )
         .map((badge) => badge.text)
         .toList();

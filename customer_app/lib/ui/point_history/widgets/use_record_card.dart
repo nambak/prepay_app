@@ -4,9 +4,9 @@ import '../../../domain/models/point.dart';
 import '../../../domain/models/point_history.dart';
 import '../../core/format.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/point_dot.dart';
-import 'record_badge.dart';
 import 'record_line.dart';
 
 // 가게 이용 내역: 차감 1건
@@ -42,12 +42,7 @@ class UseRecordCard extends StatelessWidget {
                 ),
               ),
               // 가게 차감은 QR 차감과 나누기 전이라 그리지 않는다
-              if (record.method == UseMethod.customer)
-                RecordBadge(
-                  '고객 차감',
-                  background: AppColors.bgField,
-                  color: AppColors.textSecondary,
-                ),
+              if (record.method == UseMethod.customer) AppBadge('고객 차감'),
             ],
           ),
           RecordLine(

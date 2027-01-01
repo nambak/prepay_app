@@ -5,6 +5,7 @@ import '../../../domain/models/store.dart';
 import '../../core/format.dart';
 import '../../core/icons.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/discount_badge.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/quantity_stepper.dart';
@@ -187,7 +188,12 @@ class _Summary extends StatelessWidget {
             children: [
               Expanded(child: Text('결제 금액', style: label)),
               if (order.savedWon > 0)
-                _SavedBadge('${formatNumber(order.savedWon)}원 아껴요'),
+                // 아끼는 금액은 완료 배지 색(초록)으로 그린다
+                AppBadge(
+                  '${formatNumber(order.savedWon)}원 아껴요',
+                  background: AppColors.successBg,
+                  color: AppColors.successText,
+                ),
               Text(
                 '${formatNumber(order.priceWon)}원',
                 style: TextStyle(
@@ -200,31 +206,6 @@ class _Summary extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-// 아끼는 금액은 완료 배지 색(초록)으로 그린다.
-class _SavedBadge extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.successBg,
-        borderRadius: BorderRadius.circular(AppRadius.badge),
-      ),
-      child: Text(
-        text,
-        style: AppText.badge.copyWith(
-          color: AppColors.successText,
-          fontFeatures: tabularFigures,
-        ),
       ),
     );
   }

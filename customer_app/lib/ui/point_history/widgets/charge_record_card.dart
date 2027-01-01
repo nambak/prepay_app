@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/point_history.dart';
 import '../../core/format.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/app_card.dart';
-import 'record_badge.dart';
 import 'record_line.dart';
 
 // 결제 내역: 충전 1건
@@ -26,7 +26,7 @@ class ChargeRecordCard extends StatelessWidget {
             spacing: 12,
             children: [
               Expanded(child: Text(record.storeName, style: AppText.inputBold)),
-              RecordBadge(
+              AppBadge(
                 '결제 완료',
                 background: AppColors.successBg,
                 color: AppColors.successText,
